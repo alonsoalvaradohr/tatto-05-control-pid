@@ -1,0 +1,26 @@
+# LaTeX / LuaLaTeX build artifacts
+*.aux
+*.log
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.toc
+*.lof
+*.lot
+*.out
+*.bbl
+*.blg
+*.nav
+*.snm
+*.vrb
+*.xdv
+
+# Temporary & Python/MATLAB artifacts
+tmp/
+.history/
+__pycache__/
+*.pyc
+.venv/
+*.asv
+.DS_Store
+Thumbs.db
