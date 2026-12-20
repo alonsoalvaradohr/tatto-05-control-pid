@@ -1,0 +1,39 @@
+\documentclass[border=0pt]{standalone}
+
+% =============================================================================
+% TATTO-05C (MAX-FONT) — FOREARM FINE-LINE STENCIL: 7 FUNDAMENTAL PID EQUATIONS
+% Right Forearm Layer (Pure Black Ink, Transparent Canvas, Zero Diagram Lines)
+% Shared MediaBox: (-2.5,-1.5) to (51.0,30.0) -> 53.5 x 31.5 cm (1:1 Project 01)
+% Engine: LuaLaTeX (TeX Live 2025+)
+% =============================================================================
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{lmodern}
+\usepackage{tikz}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+    % Seven canonical 2-DOF PID + Anti-Windup + Robustness + Tustin equations,
+    % staggered longitudinally above the block diagram with -45 deg tilt.
+    \node[text=black, font=\LARGE\bfseries\boldmath, scale=1.68, align=center, rotate=-45]
+        at (6.0, 20.9) {$e_P = b r - y_m,\;\; e = r - y_m,\;\; e_D = c r - y_m$};
+    \node[text=black, font=\LARGE\bfseries\boldmath, scale=1.68, align=center, rotate=-45]
+        at (13.0, 21.0) {$\displaystyle U(s) = K_p E_P(s) + \dfrac{K_i}{s}E(s) + \dfrac{K_d s}{1+\tau_f s}E_D(s)$};
+    \node[text=black, font=\LARGE\bfseries\boldmath, scale=1.92, align=center, rotate=-45]
+        at (21.0, 21.9) {$\displaystyle \dot{x}_i = K_i e + \dfrac{1}{T_t}(u_{\mathrm{sat}} - u)$};
+    \node[text=black, font=\LARGE\bfseries\boldmath, scale=1.92, align=center, rotate=-45]
+        at (27.0, 22.0) {$u_{\mathrm{sat}} = \operatorname{sat}_{[u_{\min},u_{\max}]}(u)$};
+    \node[text=black, font=\LARGE\bfseries\boldmath, scale=1.66, align=center, rotate=-45]
+        at (34.1, 20.8) {$Y(s) = T(s)R(s) + S(s)G(s)D(s) - T(s)N_s(s)$};
+    \node[text=black, font=\LARGE\bfseries\boldmath, scale=1.84, align=center, rotate=-45]
+        at (40.3, 21.5) {$S(s) + T(s) = 1,\;\; M_s = \|S\|_\infty$};
+    \node[text=black, font=\LARGE\bfseries\boldmath, scale=1.96, align=center, rotate=-45]
+        at (46.4, 21.3) {$\displaystyle s = \dfrac{2}{T_s}\,\dfrac{1-z^{-1}}{1+z^{-1}}$};
+
+    % Exact shared MediaBox with diagram and overlay layers (1:1 Project 01)
+    \pgfresetboundingbox
+    \path[use as bounding box] (-2.5,-1.5) rectangle (51,30);
+\end{tikzpicture}
+\end{document}

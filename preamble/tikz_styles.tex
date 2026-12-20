@@ -1,0 +1,189 @@
+% =============================================================================
+% TATTO-05 — MODULAR PREAMBLE: MONOCHROME TIKZ & PGF LAYER STYLES
+% Standard: Publication Monochrome / Orthogonal Manhattan / CTAN PGF 3.1.10+
+% =============================================================================
+
+% --- Multi-Layer Graphics Architecture (PGF Layers) ---
+\pgfdeclarelayer{chassis}
+\pgfdeclarelayer{background}
+\pgfdeclarelayer{foreground}
+\pgfsetlayers{chassis,background,main,foreground}
+
+% --- Monochrome Publication Palette ---
+\definecolor{InkBlack}{gray}{0.00}
+\definecolor{InkDark}{gray}{0.18}
+\definecolor{InkMid}{gray}{0.38}
+\definecolor{InkMuted}{gray}{0.55}
+\definecolor{RuleGray}{gray}{0.68}
+\definecolor{FillLight}{gray}{0.96}
+\definecolor{FillPanel}{gray}{0.985}
+\definecolor{FillBlock}{gray}{1.00}
+\definecolor{FillHeader}{gray}{0.91}
+
+% --- TikZ Vector Styles (100% Monochrome, Crisp Orthogonal Routing) ---
+\tikzset{
+    % Controller / Plant / Sensor Operator Blocks
+    pid_block/.style = {
+        rectangle,
+        draw = InkBlack,
+        fill = FillBlock,
+        line width = 0.95pt,
+        minimum width = 2.15cm,
+        minimum height = 1.15cm,
+        inner sep = 4pt,
+        align = center,
+        font = {\normalsize\color{InkBlack}}
+    },
+    pid_block_tall/.style = {
+        pid_block,
+        minimum width = 2.45cm,
+        minimum height = 1.38cm
+    },
+    pid_block_small/.style = {
+        pid_block,
+        fill = FillLight,
+        minimum width = 1.15cm,
+        minimum height = 0.88cm,
+        inner sep = 2.5pt,
+        font = {\small\color{InkBlack}}
+    },
+    pid_block_aw/.style = {
+        pid_block,
+        fill = FillLight,
+        minimum width = 1.95cm,
+        minimum height = 0.88cm,
+        inner sep = 2.5pt,
+        font = {\small\color{InkBlack}}
+    },
+    % Summing Junctions
+    pid_sum/.style = {
+        circle,
+        draw = InkBlack,
+        fill = FillBlock,
+        line width = 0.95pt,
+        minimum size = 0.72cm,
+        inner sep = 0pt,
+        font = {\small\color{InkBlack}}
+    },
+    % Signal Wires (Orthogonal Manhattan)
+    pid_wire/.style = {
+        draw = InkBlack,
+        line width = 0.85pt,
+        -{Latex[length=2.2mm, width=1.4mm]}
+    },
+    pid_wire_plain/.style = {
+        draw = InkBlack,
+        line width = 0.85pt
+    },
+    pid_wire_fb/.style = {
+        draw = InkDark,
+        line width = 0.85pt,
+        -{Latex[length=2.2mm, width=1.4mm]}
+    },
+    pid_wire_fb_plain/.style = {
+        draw = InkDark,
+        line width = 0.85pt
+    },
+    pid_wire_aw/.style = {
+        draw = InkBlack,
+        line width = 0.82pt,
+        densely dashed,
+        dash pattern = on 4pt off 2.2pt,
+        -{Latex[length=2.1mm, width=1.35mm]}
+    },
+    pid_wire_aw_plain/.style = {
+        draw = InkBlack,
+        line width = 0.82pt,
+        densely dashed,
+        dash pattern = on 4pt off 2.2pt
+    },
+    % Tap / Branch Junction Dot
+    pid_tap/.style = {
+        circle,
+        fill = InkBlack,
+        draw = InkBlack,
+        inner sep = 1.45pt
+    },
+    % Sign & Signal Labels
+    pid_sign/.style = {
+        font = {\scriptsize\bfseries\color{InkBlack}},
+        inner sep = 1pt
+    },
+    pid_sig/.style = {
+        font = {\small\color{InkBlack}},
+        inner sep = 2pt
+    },
+    pid_sig_halo/.style = {
+        font = {\small\color{InkBlack}},
+        fill = FillLight,
+        inner xsep = 2pt,
+        inner ysep = 1pt
+    },
+    pid_sub/.style = {
+        font = {\scriptsize\color{InkMid}},
+        inner sep = 1.5pt
+    },
+    % Domain Enclosures (Background Layer)
+    pid_domain/.style = {
+        draw = InkDark,
+        fill = FillLight,
+        dashed,
+        dash pattern = on 5pt off 3pt,
+        rounded corners = 3pt,
+        line width = 0.75pt
+    },
+    pid_domain_alt/.style = {
+        draw = InkMid,
+        fill = FillPanel,
+        dashed,
+        dash pattern = on 5pt off 3pt,
+        rounded corners = 3pt,
+        line width = 0.75pt
+    },
+    pid_domain_tag/.style = {
+        font = {\scriptsize\sffamily\bfseries\color{InkDark}},
+        fill = FillBlock,
+        draw = InkMid,
+        line width = 0.45pt,
+        inner xsep = 5pt,
+        inner ysep = 2.5pt,
+        rounded corners = 1.5pt
+    },
+    % Outer Chassis & Info Panels
+    pid_chassis/.style = {
+        draw = InkBlack,
+        fill = FillBlock,
+        line width = 1.05pt
+    },
+    pid_panel/.style = {
+        draw = InkDark,
+        fill = FillPanel,
+        line width = 0.65pt,
+        inner sep = 5pt,
+        rounded corners = 1.5pt
+    },
+    pid_panel_head/.style = {
+        font = {\scriptsize\sffamily\bfseries\color{InkBlack}},
+        fill = FillHeader,
+        draw = InkDark,
+        line width = 0.5pt,
+        inner xsep = 6pt,
+        inner ysep = 2.5pt,
+        align = left
+    },
+    pid_eq/.style = {
+        font = {\scriptsize\color{InkBlack}},
+        align = left,
+        inner sep = 3pt
+    }
+}
+
+% --- Orthogonal Wire Bridge Helpers (Jump-Over Without Connection) ---
+\newcommand{\pidvbridge}[3]{% #1=x, #2=y, #3=radius (cm)
+    \fill[FillLight] ({#1-0.07}, {#2-#3}) rectangle ({#1+0.07}, {#2+#3});
+    \draw[InkBlack, line width=0.85pt] (#1, {#2-#3}) arc[start angle=-90, end angle=90, radius=#3];
+}
+\newcommand{\pidvbridgedash}[3]{% #1=x, #2=y, #3=radius (cm)
+    \fill[FillLight] ({#1-0.07}, {#2-#3}) rectangle ({#1+0.07}, {#2+#3});
+    \draw[InkBlack, line width=0.82pt] (#1, {#2-#3}) arc[start angle=-90, end angle=90, radius=#3];
+}

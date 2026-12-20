@@ -1,0 +1,75 @@
+% =============================================================================
+% TATTO-05 — MODULAR PREAMBLE: PARAMETRIC PID CONTROL MACROS
+% Absolute Agnosticism: 100% Symbolic Classical & Industrial Control Notation
+% =============================================================================
+
+% --- Controller Gains & Time Constants ---
+\newcommand{\Kp}{K_p}
+\newcommand{\Ki}{K_i}
+\newcommand{\Kd}{K_d}
+\newcommand{\Kc}{K_c}
+\newcommand{\Ti}{T_i}
+\newcommand{\Td}{T_d}
+\newcommand{\Tf}{\tau_f}
+\newcommand{\Tt}{T_t}
+\newcommand{\Nfilt}{N}
+\newcommand{\Ts}{T_s}
+\newcommand{\bwp}{b}
+\newcommand{\cwd}{c}
+
+% --- Interacting (Series) Parameters ---
+\newcommand{\Kcser}{K_c'}
+\newcommand{\Tiser}{T_i'}
+\newcommand{\Tdser}{T_d'}
+
+% --- Plant & Tuning Parameters ---
+\newcommand{\kproc}{k}
+\newcommand{\tauproc}{\tau}
+\newcommand{\thetaproc}{\theta}
+\newcommand{\tauc}{\tau_c}
+\newcommand{\Ku}{K_u}
+\newcommand{\Tu}{T_u}
+
+% --- Signals & Errors ---
+\newcommand{\eP}{e_P}
+\newcommand{\eD}{e_D}
+\newcommand{\eaw}{e_{\mathrm{aw}}}
+\newcommand{\ym}{y_m}
+\newcommand{\usat}{u_{\mathrm{sat}}}
+\newcommand{\umin}{u_{\min}}
+\newcommand{\umax}{u_{\max}}
+\newcommand{\uP}{u_P}
+\newcommand{\uI}{u_I}
+\newcommand{\uD}{u_D}
+\newcommand{\Ns}{N_s}
+
+% --- Transfer Functions & Sensitivities ---
+\newcommand{\Cfun}{C}
+\newcommand{\Cfb}{C_{\mathrm{fb}}}
+\newcommand{\Cff}{C_{\mathrm{ff}}}
+\newcommand{\Gfun}{G}
+\newcommand{\Hfun}{H}
+\newcommand{\Lfun}{L}
+\newcommand{\Sfun}{S}
+\newcommand{\Tfun}{T}
+\newcommand{\Trfun}{T_r}
+
+% --- Operators ---
+\newcommand{\Satop}{\operatorname{sat}}
+\newcommand{\Reop}{\operatorname{Re}}
+\newcommand{\Imop}{\operatorname{Im}}
+\newcommand{\Lap}{\mathcal{L}}
+\newcommand{\supnorm}[1]{\left\|#1\right\|_{\infty}}
+
+% --- Performance & Robustness Metrics ---
+\newcommand{\tr}{t_r}
+\newcommand{\ts}{t_s}
+\newcommand{\Mp}{M_p}
+\newcommand{\ess}{e_{ss}}
+\newcommand{\Ms}{M_s}
+\newcommand{\Mt}{M_t}
+\newcommand{\Gm}{G_m}
+\newcommand{\Pm}{\Phi_m}
+\newcommand{\wgc}{\omega_{gc}}
+\newcommand{\wpc}{\omega_{pc}}
+\newcommand{\uinf}{\supnorm{u}}

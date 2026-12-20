@@ -1,0 +1,61 @@
+% =============================================================================
+% TATTO-05 — APÉNDICE A: GEMELOS DIGITALES Y DATOS EMBEBIDOS (ISO 32000-1)
+% Nota: Sin guiones bajos escapados (\_) dentro de la clave filespec de embedfile.
+% =============================================================================
+
+\chapter{Gemelos Digitales y Artefactos Computacionales Embebidos}
+\label{ch:appendices_digital_twins}
+
+\section{Incrustación Física ISO 32000-1}
+En cumplimiento estricto de reproducibilidad verificable, el presente PDF incrusta directamente dentro de su árbol de objetos binarios (estándar ISO~32000-1, paquete \texttt{embedfile}) los cuatro artefactos primarios de simulación y resultados numéricos empleados para construir todas las tablas y gráficas del Capítulo~\ref{ch:validation}:
+
+\begin{enumerate}
+    \item \textbf{Motor Agnóstico Python (DOP853 + Tustin + Figura):}\\
+    \texttt{validate\_pid\_agnostic.py}
+    \item \textbf{Validación Cruzada MATLAB Núcleo (\texttt{ode45} + Bode + Tustin):}\\
+    \texttt{validate\_pid\_agnostic.m}
+    \item \textbf{Dataset y Métricas Reales Python (JSON):} \texttt{results\_metrics.json}
+    \item \textbf{Reporte de Concordancia Cruzada MATLAB (JSON):}\\
+    \texttt{results\_metrics\_matlab.json}
+\end{enumerate}
+
+% --- Embedding of Source Artifacts (catcode 12 for '_' preserves exact filenames) ---
+\begingroup
+\catcode`\_=12
+\embedfile[
+    desc={Motor Agnostico PID 2-DOF + Anti-Windup + Tustin en Python (SciPy DOP853)},
+    filespec={validate_pid_agnostic.py}
+]{simulations/python/validate_pid_agnostic.py}
+
+\embedfile[
+    desc={Validacion Cruzada en MATLAB Nucleo sin Toolboxes Opcionales (ode45 + Tustin)},
+    filespec={validate_pid_agnostic.m}
+]{simulations/matlab/validate_pid_agnostic.m}
+
+\embedfile[
+    desc={Parametros, Trayectorias y Metricas Reales de Python (JSON)},
+    filespec={results_metrics.json}
+]{simulations/python/results_metrics.json}
+
+\embedfile[
+    desc={Resultados de Concordancia Cruzada MATLAB vs Python (JSON)},
+    filespec={results_metrics_matlab.json}
+]{simulations/matlab/results_metrics_matlab.json}
+\endgroup
+
+\section{Instrucciones de Extracción y Reproducción}
+Los cuatro archivos pueden listarse y extraerse desde línea de comandos mediante \texttt{pdfdetach} (Poppler/TeX Live) o desde el panel de adjuntos de cualquier visor PDF compatible con \mbox{ISO~32000-1}:
+
+\begin{verbatim}
+pdfdetach -list main.pdf
+pdfdetach -saveall -o ./extracted main.pdf
+\end{verbatim}
+
+Para reproducir íntegramente los resultados computacionales:
+
+\begin{verbatim}
+python -W error simulations/python/validate_pid_agnostic.py
+# En Windows con ruta explicita:
+# C:\Python314\python.exe -W error simulations/python/validate_pid_agnostic.py
+matlab -batch "run('simulations/matlab/validate_pid_agnostic.m')"
+\end{verbatim}

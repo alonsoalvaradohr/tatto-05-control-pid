@@ -1,0 +1,214 @@
+% =============================================================================
+% TATTO-05 — CAPÍTULO 2: DINÁMICA EN LAZO CERRADO, SENSIBILIDADES Y ESTABILIDAD
+% Agnosticismo Paramétrico: 100% Simbólico
+% =============================================================================
+
+\chapter{Dinámica en Lazo Cerrado, Sensibilidades y Estabilidad}
+\label{ch:closed_loop}
+
+Este capítulo establece las relaciones entrada--salida del lazo cerrado lineal (régimen no saturado), la identidad fundamental de sensibilidad, las condiciones de rechazo asintótico mediante el Principio del Modelo Interno, las cotas de robustez en el plano de Nyquist y el compendio de reglas analíticas de sintonía.
+
+\section{Ecuación de Lazo Cerrado y Compromiso Fundamental de Sensibilidad}
+\label{sec:sensitivities}
+
+Considérese la interconexión lineal del sistema maestro (Capítulo~\ref{ch:antiwindup_digital}) con actuador no saturado ($\usat = u$), planta genérica $\Gfun(s)$, sensor $\Hfun(s)$, perturbación de carga $d(t)$ a la entrada de la planta y ruido de medición $n(t)$ (transformada $\Ns(s)$). Definiendo la \emph{ganancia de lazo} $\Lfun(s) \triangleq \Cfb(s)\Gfun(s)\Hfun(s)$, se obtienen las funciones de sensibilidad:
+\begin{equation}
+    \Sfun(s) \triangleq \frac{1}{1 + \Lfun(s)},
+    \qquad
+    \Tfun(s) \triangleq \frac{\Lfun(s)}{1 + \Lfun(s)}.
+    \label{eq:S_T_defs}
+\end{equation}
+
+\begin{theorem}[Identidad fundamental $\Sfun(s) + \Tfun(s) \equiv 1$ y respuesta 2-DOF]
+\label{thm:sens_identity}
+En todo el plano complejo $s \in \mathbb{C}$ fuera de los polos de $\Sfun(s)$, $\Tfun(s)$ y de la ganancia de lazo $\Lfun(s)$ (donde $1 + \Lfun(s) \neq 0$), la salida del lazo cerrado con arquitectura PID 2-DOF satisface:
+\begin{equation}
+    Y(s) = \frac{\Cff(s)\Gfun(s)}{1 + \Lfun(s)}\,R(s)
+         + \Sfun(s)\Gfun(s)\,D(s)
+         - \frac{\Cfb(s)\Gfun(s)}{1 + \Lfun(s)}\,\Ns(s).
+    \label{eq:closed_loop_general}
+\end{equation}
+En particular, para realimentación unitaria ($\Hfun(s) = 1$) y estructura 1-DOF ($\Cff = \Cfb = \Cfun$), la ecuación se reduce a
+\begin{equation}
+    Y(s) = \Tfun(s)\,R(s) + \Sfun(s)\Gfun(s)\,D(s) - \Tfun(s)\,\Ns(s).
+    \label{eq:closed_loop_unity}
+\end{equation}
+Además, se cumple la identidad algebraica exacta
+\begin{equation}
+    \Sfun(s) + \Tfun(s) \equiv 1,
+    \label{eq:S_plus_T}
+\end{equation}
+la cual impone el compromiso ineludible de diseño frecuencia a frecuencia:
+\begin{equation}
+    \bigl|\Sfun(j\omega)\bigr| + \bigl|\Tfun(j\omega)\bigr| \ge 1, \qquad \forall\,\omega \in \mathbb{R}\;\text{tal que}\; 1 + \Lfun(j\omega) \neq 0.
+    \label{eq:waterbed_pointwise}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Aplicando superposición en los nodos sumadores del diagrama maestro:
+\begin{align*}
+    Y_m(s) &= \Hfun(s)\,Y(s) + \Ns(s), &
+    U(s)   &= \Cff(s)\,R(s) - \Cfb(s)\,Y_m(s), \\
+    Y(s)   &= \Gfun(s)\,\bigl(U(s) + D(s)\bigr).
+\end{align*}
+Sustituyendo $Y_m(s)$ en $U(s)$ y luego $U(s)$ en $Y(s)$:
+\[
+    Y(s) = \Gfun(s)\,\bigl(\Cff(s)R(s) - \Cfb(s)\Hfun(s)Y(s) - \Cfb(s)\Ns(s) + D(s)\bigr).
+\]
+Agrupando los términos en $Y(s)$ al miembro izquierdo se obtiene
+\[
+    \bigl(1 + \Cfb(s)\Gfun(s)\Hfun(s)\bigr)\,Y(s)
+    = \Cff(s)\Gfun(s)\,R(s) + \Gfun(s)\,D(s) - \Cfb(s)\Gfun(s)\,\Ns(s).
+\]
+Dividiendo por $1 + \Lfun(s) = 1 + \Cfb(s)\Gfun(s)\Hfun(s)$ (donde $1 + \Lfun(s) \neq 0$) y sustituyendo $\Sfun(s) = (1+\Lfun(s))^{-1}$ resulta exactamente \eqref{eq:closed_loop_general}. Al fijar $\Hfun(s) = 1$ y $\Cff = \Cfb$, se identifica $\frac{\Cfb\Gfun}{1+\Lfun} = \frac{\Lfun}{1+\Lfun} = \Tfun(s)$, obteniendo \eqref{eq:closed_loop_unity}.
+
+Para probar \eqref{eq:S_plus_T}, basta sumar las definiciones \eqref{eq:S_T_defs}:
+\[
+    \Sfun(s) + \Tfun(s) = \frac{1}{1 + \Lfun(s)} + \frac{\Lfun(s)}{1 + \Lfun(s)} = \frac{1 + \Lfun(s)}{1 + \Lfun(s)} = 1.
+\]
+Finalmente, evaluando en $s = j\omega$ y aplicando la desigualdad triangular: $1 = |\Sfun(j\omega) + \Tfun(j\omega)| \le |\Sfun(j\omega)| + |\Tfun(j\omega)|$, lo que demuestra \eqref{eq:waterbed_pointwise}.
+\end{proof}
+
+El significado físico de \eqref{eq:closed_loop_unity}--\eqref{eq:waterbed_pointwise} es trascendental \cite{astrom2006,franklin2019}: es imposible hacer simultáneamente pequeños $|\Sfun(j\omega)|$ y $|\Tfun(j\omega)|$ a una misma frecuencia. En consecuencia, un diseño PID bien condicionado mantiene $|\Lfun(j\omega)| \gg 1$ en bajas frecuencias (de modo que $\Sfun \approx 0$ y $\Tfun \approx 1$: seguimiento fiel y rechazo de perturbaciones de carga) y $|\Lfun(j\omega)| \ll 1$ en altas frecuencias (de modo que $\Tfun \approx 0$ y $\Sfun \approx 1$: atenuación del ruido de medición $\Ns$ y tolerancia a dinámicas no modeladas). El esfuerzo de control frente a ruido viene dado por $U(s) = -\frac{\Cfb(s)}{1+\Lfun(s)}\Ns(s) = -\Cfb(s)\Sfun(s)\Ns(s)$, reforzando la necesidad del filtro derivativo demostrado en el Teorema~\ref{thm:filter_kick}.
+
+\section{Teorema del Valor Final y Principio del Modelo Interno}
+\label{sec:fvt_imp}
+
+\begin{theorem}[Error en estado estacionario y rechazo asintótico por modelo interno]
+\label{thm:fvt_imp}
+Supóngase realimentación unitaria ($\Hfun(s) = 1$) y que el sistema en lazo cerrado es \emph{internamente estable} (todos los polos de las cuatro funciones de transferencia del \emph{Gang of Four} $\{\Sfun, \Tfun, \Sfun\Gfun, \Cfb\Sfun\}$ tienen parte real estrictamente negativa). Considérese una planta racional propia $\Gfun(s) = B(s)/(s^q A(s))$ con $q \ge 0$, $A(0) \neq 0$ y $B(0) \neq 0$ (sin ceros en el origen):
+\begin{enumerate}
+    \item \textbf{Control proporcional puro ($\Ki = 0, \Kd = 0$) sobre planta tipo 0 ($q = 0$, $\Gfun(0) = \kproc \in \mathbb{R}\setminus\{0\}$):} Ante un escalón de consigna $R(s) = r_0/s$ y un escalón de carga $D(s) = d_0/s$, el error estacionario $\ess = \lim_{t\to\infty}(r(t) - y(t))$ es estrictamente no nulo (salvo cancelación fortuita $r_0 = \kproc d_0$):
+    \begin{equation}
+        \ess = \frac{r_0 - \kproc d_0}{1 + \kproc\Kp}.
+        \label{eq:ess_P}
+    \end{equation}
+    \item \textbf{Control PID con acción integral ($\Ki > 0$):} El polo simple en $s = 0$ del integrador incorpora el modelo interno de señales escalón \cite{francis1976}. Para cualquier ganancia estática $\kproc$ (incluso con incertidumbre paramétrica siempre que se conserve la estabilidad interna), se verifica rechazo y seguimiento asintótico exacto:
+    \begin{equation}
+        \ess^{(r)} = 0 \quad \text{para } R(s) = \frac{r_0}{s},
+        \qquad
+        \ess^{(d)} = 0 \quad \text{para } D(s) = \frac{d_0}{s}.
+        \label{eq:ess_PID_step}
+    \end{equation}
+    \item \textbf{Planta integradora (tipo 1) con acción integral ($\Ki > 0$):} Si $\Gfun(s) = \frac{k_v}{s}\Gfun_0(s)$ con $\Gfun_0(0) = 1$, la ganancia de lazo $\Lfun(s)$ posee un polo doble en el origen (sistema tipo 2). Bajo estabilidad interna del lazo cerrado, se anula el error estacionario ante escalón de carga; ante consigna rampa $R(s) = v_0/s^2$, el error de velocidad vale:
+    \begin{equation}
+        \ess^{(\mathrm{rampa})} = \frac{\Kp(1 - \bwp)}{\Ki}\,v_0 = \Ti(1 - \bwp)\,v_0,
+        \label{eq:ess_ramp_2dof}
+    \end{equation}
+    de modo que $\ess^{(\mathrm{rampa})} = 0$ exactamente cuando $\bwp = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+De \eqref{eq:closed_loop_general} con $\Hfun(s) = 1$, el error $E(s) = R(s) - Y(s)$ satisface
+\[
+    E(s) = \left(1 - \frac{\Cff(s)\Gfun(s)}{1 + \Cfb(s)\Gfun(s)}\right)R(s) - \Sfun(s)\Gfun(s)\,D(s).
+\]
+Observando que $\Cfb(s) - \Cff(s) = \Kp(1 - \bwp) + \frac{\Kd(1 - \cwd)s}{1 + \Tf s}$, se obtiene la expresión exacta:
+\begin{equation}
+    E(s) = \Sfun(s)\Bigl[1 + \bigl(\Cfb(s) - \Cff(s)\bigr)\Gfun(s)\Bigr]R(s) - \Sfun(s)\Gfun(s)\,D(s).
+    \label{eq:error_2dof_exact}
+\end{equation}
+Gracias a la estabilidad interna, todos los polos de $sE(s)$ para $R(s) = r_0/s$, $D(s) = d_0/s$ (y, en el caso (3), $R(s) = v_0/s^2$, donde el doble cero en el origen de $\Sfun(s)$ cancela el factor $s^{-2}$) pertenecen al semiplano izquierdo abierto $\Reop(s) < 0$ (siempre que los posibles polos en el origen de $\Gfun(s)$ sean cancelados por el cero de $\Sfun(s)$), legitimando la aplicación del Teorema del Valor Final $\ess = \lim_{s\to 0} sE(s)$ \cite{ogata2010}.
+
+(1) Con $\Ki = 0, \Kd = 0, \bwp = 1$, se tiene $\Cff = \Cfb = \Kp$ y $\Sfun(0) = \frac{1}{1+\kproc\Kp}$. Aplicando el Teorema del Valor Final a \eqref{eq:error_2dof_exact}:
+\[
+    \ess = \Sfun(0)\,r_0 - \Sfun(0)\Gfun(0)\,d_0 = \frac{r_0 - \kproc d_0}{1 + \kproc\Kp}.
+\]
+
+(2) Cuando $\Ki > 0$, sea $\Gfun(s) = \frac{B(s)}{s^q A(s)}$ con $A(0) \neq 0, B(0) \neq 0$ y $q \ge 0$, y $\Cfb(s) = \frac{N_c(s)}{s(1 + \Tf s)}$ con $N_c(0) = \Ki > 0$. Entonces:
+\[
+    \Sfun(s) = \frac{s^{q+1}(1 + \Tf s)A(s)}{s^{q+1}(1 + \Tf s)A(s) + N_c(s)B(s)},
+    \qquad
+    \Sfun(s)\Gfun(s) = \frac{s(1 + \Tf s)B(s)}{s^{q+1}(1 + \Tf s)A(s) + N_c(s)B(s)}.
+\]
+Como $N_c(0)B(0) = \Ki B(0) \neq 0$, el denominador no se anula en $s = 0$. Además, $\bigl(\Cfb(s) - \Cff(s)\bigr)\Gfun(s)$ posee a lo sumo un polo de orden $q$ en $s = 0$, mientras que $\Sfun(s)$ aporta un cero de orden $q+1$ en $s = 0$. Por tanto, el producto $\Sfun(s)\bigl[1 + (\Cfb-\Cff)\Gfun(s)\bigr]$ posee al menos un cero simple en $s = 0$, y $\Sfun(s)\Gfun(s)$ también posee un cero simple en $s = 0$ (independientemente de $q \ge 0$). Al evaluar $\lim_{s\to 0} sE(s)$ con $sR(s) = r_0$ y $sD(s) = d_0$, ambos términos se anulan idénticamente: $\ess^{(r)} = \ess^{(d)} = 0$. Esta anulación depende exclusivamente de la estructura del polo en $s=0$ y de la estabilidad interna, materializando el Principio del Modelo Interno \cite{francis1976}.
+
+(3) Para $q = 1$ ($\Gfun(s) = \frac{k_v}{s}\Gfun_0(s)$, $\Gfun_0(0)=1$) y $R(s) = v_0/s^2$, $D(s) = 0$:
+\[
+    sE(s) = \frac{s^2(1+\Tf s)}{s^2(1+\Tf s) + N_c(s)k_v\Gfun_0(s)}
+            \left[1 + \left(\Kp(1-\bwp) + \frac{\Kd(1-\cwd)s}{1+\Tf s}\right)\frac{k_v\Gfun_0(s)}{s}\right]\frac{v_0}{s}.
+\]
+Simplificando la potencia de $s$ y tomando el límite $s \to 0$ (usando $N_c(0) = \Ki$):
+\[
+    \lim_{s\to 0} sE(s)
+    = \frac{1}{\Ki k_v}\cdot \Kp(1-\bwp)k_v\,v_0
+    = \frac{\Kp(1-\bwp)}{\Ki}\,v_0 = \Ti(1-\bwp)\,v_0.
+\]
+Por ende, con $\bwp = 1$ se obtiene seguimiento asintótico exacto de rampas ($\ess^{(\mathrm{rampa})} = 0$), mientras que $\bwp < 1$ induce un error de velocidad $\Ti(1-\bwp)v_0$ que refleja el compromiso entre rechazo de salto proporcional y seguimiento de rampas.
+\end{proof}
+
+\section{Márgenes de Robustez en Nyquist y Estabilidad}
+\label{sec:robustness}
+
+La estabilidad de un lazo cerrado lineal se determina mediante los ceros de $1 + \Lfun(s) = 0$ (criterio de Routh-Hurwitz para plantas racionales, o criterio de Nyquist para plantas con retardo $e^{-\theta s}$). Para cuantificar la \emph{distancia} a la inestabilidad se definen la sensibilidad máxima $\Ms \triangleq \sup_{\omega\ge 0}|\Sfun(j\omega)|$, la sensibilidad complementaria máxima $\Mt \triangleq \sup_{\omega\ge 0}|\Tfun(j\omega)|$, el margen de ganancia $\Gm = 1/|\Lfun(j\wpc)|$ (donde $\angle\Lfun(j\wpc) = -\SI{180}{\degree}$), el margen de fase $\Pm = \SI{180}{\degree} + \angle\Lfun(j\wgc)$ (donde $|\Lfun(j\wgc)| = 1$) y el margen de retardo $L_m = \Pm[\mathrm{rad}]/\wgc$.
+
+\begin{lemma}[Cotas geométricas de márgenes de robustez desde $\Ms$]
+\label{lem:robust_margins}
+Si el lazo cerrado es estable y $\Ms = \sup_{\omega\ge 0}\bigl|\frac{1}{1+\Lfun(j\omega)}\bigr| > 1$, entonces la distancia mínima del lugar de Nyquist $\Lfun(j\omega)$ al punto crítico $(-1, 0)$ es exactamente $1/\Ms$, y para todo cruce de fase a la derecha de $(-1, 0)$ ($\Gm > 1$) se cumplen las cotas garantizadas:
+\begin{equation}
+    \Gm \ge \frac{\Ms}{\Ms - 1},
+    \qquad
+    \Pm \ge 2\arcsin\!\left(\frac{1}{2\Ms}\right).
+    \label{eq:ms_bounds}
+\end{equation}
+Además, para la planta integradora $\Gfun(s) = \frac{k_v}{s(\tau_p s + 1)}$ ($k_v, \tau_p > 0$) controlada por PID filtrado \eqref{eq:pid_isa_filtered} con $\Ti > 0, \Td > 0, \Nfilt > 0$ ($\Tf = \Td/\Nfilt > 0$), el polinomio característico es de cuarto orden:
+\begin{equation}
+    p_{\mathrm{cl}}(s) = a_4 s^4 + a_3 s^3 + a_2 s^2 + a_1 s + a_0,
+    \label{eq:p_cl_integrator}
+\end{equation}
+con $a_4 = \tau_p \Tf \Ti$, $a_3 = \Ti(\tau_p + \Tf)$, $a_2 = \Ti\bigl(1 + k_v\Kc(\Tf + \Td)\bigr)$, $a_1 = k_v\Kc(\Ti + \Tf)$ y $a_0 = k_v\Kc$; por el criterio de Routh-Hurwitz, el lazo cerrado es asintóticamente estable si y solo si $\Kc > 0$ (siendo $a_j > 0$ para todo $j$) y se cumplen $a_3 a_2 - a_4 a_1 > 0$ y $(a_3 a_2 - a_4 a_1)a_1 - a_3^2 a_0 > 0$.
+\end{lemma}
+
+\begin{proof}
+Por definición, $\inf_{\omega\ge 0}|1 + \Lfun(j\omega)| = \bigl(\sup_{\omega\ge 0}|1+\Lfun(j\omega)|^{-1}\bigr)^{-1} = 1/\Ms$. Geométricamente, el lugar de Nyquist de $\Lfun(j\omega)$ permanece estrictamente fuera del disco abierto centrado en $(-1,0)$ de radio $r_d = 1/\Ms$.
+
+En el cruce de fase $\wpc$, $\Lfun(j\wpc) = -1/\Gm$ pertenece al semieje real negativo. Por no pertenecer al disco de radio $1/\Ms$ (si $\Gm > 1$, o en general para el cruce a la derecha de $-1$):
+\[
+    1 - \frac{1}{\Gm} = \bigl|1 + \Lfun(j\wpc)\bigr| \ge \frac{1}{\Ms}
+    \implies \frac{1}{\Gm} \le 1 - \frac{1}{\Ms} = \frac{\Ms - 1}{\Ms}
+    \implies \Gm \ge \frac{\Ms}{\Ms - 1}.
+\]
+En el cruce de ganancia $\wgc$, $|\Lfun(j\wgc)| = 1$, de modo que $\Lfun(j\wgc) = e^{-j(\pi - \Pm)}$ y la distancia al punto $-1 = e^{-j\pi}$ es la cuerda de un círculo unitario subtendida por el ángulo $\Pm$:
+\[
+    \bigl|1 + \Lfun(j\wgc)\bigr| = \bigl|1 - e^{j\Pm}\bigr| = 2\sin\!\left(\frac{\Pm}{2}\right) \ge \frac{1}{\Ms}
+    \implies \Pm \ge 2\arcsin\!\left(\frac{1}{2\Ms}\right),
+\]
+válida para $\Pm \in [0, \pi]$ (lo cual está garantizado pues $\Ms > 1 \implies \frac{1}{2\Ms} < \frac{1}{2}$).
+
+Finalmente, para la planta integradora $\Gfun(s) = \frac{k_v}{s(\tau_p s+1)}$ con $\Cfb(s)$ dada en \eqref{eq:pid_isa_filtered}, el numerador de $1 + \Cfb(s)\Gfun(s)$ es:
+\[
+    p_{\mathrm{cl}}(s) = \Ti s^2(\tau_p s + 1)(1 + \Tf s) + k_v\Kc\bigl[\Ti(\Tf + \Td)s^2 + (\Ti + \Tf)s + 1\bigr].
+\]
+Expandiendo los productos se recuperan directamente los coeficientes $a_4, a_3, a_2, a_1, a_0$ enunciados. Formando el arreglo de Routh de grado 4, la primera columna es $\bigl[a_4,\; a_3,\; b_1,\; c_1,\; a_0\bigr]^{\top}$ con $b_1 = (a_3 a_2 - a_4 a_1)/a_3$ y $c_1 = (b_1 a_1 - a_3 a_0)/b_1 = \bigl((a_3 a_2 - a_4 a_1)a_1 - a_3^2 a_0\bigr)/(a_3 b_1)$. Dado que $\tau_p, \Tf, \Ti, \Td, k_v > 0$, la condición necesaria y suficiente para ausencia de cambios de signo es $\Kc > 0$, $a_3 a_2 - a_4 a_1 > 0$ y $(a_3 a_2 - a_4 a_1)a_1 - a_3^2 a_0 > 0$.
+\end{proof}
+
+\begin{remark}[Rango industrial recomendado para $\Ms$]
+En la práctica industrial \cite{astrom2006,skogestad2003}, un valor $\Ms \in [1.2, 2.0]$ garantiza simultáneamente buena respuesta dinámica y márgenes sólidos: por \eqref{eq:ms_bounds}, $\Ms = 1.6$ implica al menos $\Gm \ge 2.67$ ($\SI{8.52}{\decibel}$) y $\Pm \ge \SI{36.4}{\degree}$, mientras que $\Ms = 2.0$ asegura $\Gm \ge 2.0$ ($\SI{6.02}{\decibel}$) y $\Pm \ge \SI{29.0}{\degree}$.
+\end{remark}
+
+\section{Compendio de Reglas Analíticas de Sintonía (Estándar ISA)}
+\label{sec:tuning_rules}
+
+La Tabla~\ref{tab:tuning_rules} resume las principales reglas analíticas de la literatura primaria (en forma estándar ISA o en forma serie explícitamente indicada); las reglas de curva de reacción abierta (Ziegler--Nichols abierto, IMC-PID y SIMC-PI) se verifican cuantitativamente en el Capítulo~\ref{ch:validation}.
+
+\begin{table}[H]
+\centering
+\caption{Reglas clásicas y modernas de sintonía PID en forma estándar ISA ($\Kc, \Ti, \Td$); SIMC-PID se presenta en su forma serie nativa ($\Kcser, \Tiser, \Tdser$) convertible a ISA mediante \eqref{eq:map_ser_isa}.}
+\label{tab:tuning_rules}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Método (Referencia)} & \textbf{Modelo base} & $\Kc$ & $\Ti$ & $\Td$ \\
+\midrule
+Ziegler--Nichols abierto \cite{ziegler1942} & $\frac{\kproc e^{-\thetaproc s}}{\tauproc s+1}$ & $\frac{1.2\tauproc}{\kproc\thetaproc}$ & $2\thetaproc$ & $0.5\thetaproc$ \\[6pt]
+Ziegler--Nichols cerrado \cite{ziegler1942} & $(\Ku, \Tu)$ & $0.6\Ku$ & $0.5\Tu$ & $0.125\Tu$ \\[6pt]
+Tyreus--Luyben PI \cite{tyreus1992} & Integrador / $(\Ku, \Tu)$ & $0.3125\Ku$ & $2.2\Tu$ & $0$ \\[6pt]
+IMC-PID (Padé 1.\textsuperscript{er} ord.) \cite{rivera1986} & $\frac{\kproc e^{-\thetaproc s}}{\tauproc s+1}$ & $\frac{\tauproc + \thetaproc/2}{\kproc(\lambda + \thetaproc/2)}$ & $\tauproc + \frac{\thetaproc}{2}$ & $\frac{\tauproc\thetaproc}{2\tauproc + \thetaproc}$ \\[6pt]
+SIMC-PI \cite{skogestad2003} & $\frac{\kproc e^{-\thetaproc s}}{\tauproc s+1}$ & $\frac{\tauproc}{\kproc(\tauc + \thetaproc)}$ & $\min\!\bigl(\tauproc,\,4(\tauc+\thetaproc)\bigr)$ & $0$ \\[6pt]
+SIMC-PID (serie)$^{\dagger}$ \cite{skogestad2003} & SOPDT ($\tau_1 \ge \tau_2$) & $\Kcser = \frac{\tau_1}{\kproc(\tauc + \thetaproc)}$ & $\Tiser = \min\!\bigl(\tau_1,\,4(\tauc+\thetaproc)\bigr)$ & $\Tdser = \tau_2$ \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\footnotesize $^{\dagger}$Para pasar a forma estándar ISA: $\Kc = \Kcser(1 + \Tdser/\Tiser)$, $\Ti = \Tiser + \Tdser$, $\Td = \Tiser\Tdser/(\Tiser + \Tdser)$ \cite{skogestad2003}.
+\end{table}

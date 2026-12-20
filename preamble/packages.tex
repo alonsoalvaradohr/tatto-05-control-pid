@@ -1,0 +1,85 @@
+% =============================================================================
+% TATTO-05 — MODULAR PREAMBLE: PACKAGES
+% Classification: Classic & Industrial Control Engineering Monograph
+% Engine: LuaLaTeX (TeX Live 2025+)
+% =============================================================================
+
+% --- Regional Language & Typography ---
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+
+% --- Core Mathematical Foundations ---
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+
+% --- Microtypography & Layout ---
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{float}
+
+% --- Units & Symbols (IEEE / SI Compliant) ---
+\usepackage{siunitx}
+\sisetup{
+    detect-all,
+    per-mode = symbol,
+    tight-spacing = true,
+    output-decimal-marker = {.}
+}
+
+% --- Tabular Engineering Layouts ---
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+
+% --- Color Definitions & Management (Monochrome Publication Standard) ---
+\usepackage{xcolor}
+
+% --- Core PGF / TikZ / PGFPlots Graphics Engine ---
+\usepackage{tikz}
+\usetikzlibrary{
+    babel,
+    calc,
+    arrows.meta,
+    positioning,
+    backgrounds,
+    intersections,
+    fit,
+    patterns
+}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% --- Standalone & Book-Only Packages ---
+\makeatletter
+\@ifclassloaded{standalone}{}{%
+    \usepackage{standalone}%
+    \usepackage{embedfile}%
+    \usepackage{hyperref}%
+    \usepackage{cleveref}%
+    % --- Theorem Environments (Spanish Technical Monograph Style) ---
+    \theoremstyle{plain}
+    \newtheorem{theorem}{Teorema}[chapter]
+    \newtheorem{lemma}{Lema}[chapter]
+    \newtheorem{corollary}{Corolario}[chapter]
+    \theoremstyle{definition}
+    \newtheorem{definition}{Definición}[chapter]
+    \theoremstyle{remark}
+    \newtheorem{remark}{Observación}[chapter]
+    \renewcommand{\proofname}{Demostración}
+    % --- Cleveref Spanish Names ---
+    \crefname{theorem}{Teorema}{Teoremas}
+    \crefname{lemma}{Lema}{Lemas}
+    \crefname{corollary}{Corolario}{Corolarios}
+    \crefname{definition}{Definición}{Definiciones}
+    \crefname{remark}{Observación}{Observaciones}
+    \crefname{chapter}{Capítulo}{Capítulos}
+    \crefname{section}{Sección}{Secciones}
+    \crefname{figure}{Figura}{Figuras}
+    \crefname{table}{Tabla}{Tablas}
+    \crefname{equation}{ec.}{ecs.}
+}
+\makeatother

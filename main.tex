@@ -1,0 +1,189 @@
+\documentclass[11pt,a4paper,titlepage,oneside]{book}
+
+% =============================================================================
+% TATTO-05 — DOSSIER TÉCNICO MAESTRO: CONTROL AGNÓSTICO PID
+% Standard: ISA / IEEE / 2026 Multi-Agent Standard
+% Engine: LuaLaTeX (TeX Live 2025+)
+% =============================================================================
+
+% --- Page Geometry & Margins ---
+\usepackage{geometry}
+\geometry{
+    a4paper,
+    top=24mm,
+    bottom=24mm,
+    left=24mm,
+    right=24mm,
+    footskip=12mm
+}
+
+% --- Modular Preambles Ingestion ---
+\input{preamble/packages.tex}
+\input{preamble/tikz_styles.tex}
+\input{preamble/macros.tex}
+
+% --- Typesetting Hygiene & Tolerances ---
+\emergencystretch 3em
+\hfuzz 0.5pt
+\vfuzz 0.5pt
+\hbadness 2000
+\vbadness 2000
+
+% --- Abstract Environment for Book Class ---
+\newenvironment{abstract}{%
+    \begin{quotation}\small\noindent\textbf{\abstractname.---}\ignorespaces
+}{%
+    \end{quotation}\par\bigskip
+}
+
+% --- Hyperlinks, Bookmarks & PDF Metadata ---
+\hypersetup{
+    colorlinks = true,
+    linkcolor  = black,
+    citecolor  = black,
+    urlcolor   = black,
+    pdftitle   = {TATTO-05: Control Agnóstico PID (Ecuaciones, Diagrama Universal y Validación Cruzada)},
+    pdfauthor  = {Consorcio Multi-Agente Tatto (Estándar 2026)},
+    pdfsubject = {Arquitectura 2-DOF PID, Anti-Windup Back-Calculation, Discretización Tustin y Validación Python/MATLAB},
+    pdfkeywords = {PID, 2-DOF, ISA, Anti-Windup, Back-Calculation, Tustin, SIMC, IMC, Ziegler-Nichols, Sensitivity, LuaLaTeX}
+}
+
+% =============================================================================
+% FRONTMATTER METADATA
+% =============================================================================
+\title{%
+    \vspace{-1.4cm}
+    \textbf{\huge Proyecto Tatto (TATTO-05):\\[0.15cm]
+    Control Agnóstico PID}\\[0.55cm]
+    \Large Ecuaciones Canónicas, Arquitectura Universal 2-DOF + Anti-Windup,\\
+    Discretización Tustin y Validación Computacional Cruzada
+}
+
+\author{%
+    \textbf{Arquitecto Experto en Ingeniería de Control Clásico e Industrial}\\[0.2cm]
+    \textit{Consorcio Multi-Agente Tatto --- Estándar 2026}
+}
+
+\date{\today}
+
+\begin{document}
+
+\frontmatter
+
+\hypersetup{pageanchor=false}
+\maketitle
+\hypersetup{pageanchor=true}
+
+\begin{abstract}
+Este dossier técnico presenta la formalización matemática de posgrado, la síntesis gráfica vectorial universal y la validación computacional cruzada del controlador Proporcional-Integral-Derivativo (PID) industrial bajo un enfoque estrictamente paramétrico y agnóstico. A lo largo de cuatro capítulos y un apéndice ISO~32000-1 se desarrollan:
+\begin{enumerate}
+    \item La equivalencia algebraica exacta entre las formas paralela, estándar ISA e interactiva (incluyendo la condición del discriminante $\Ti \ge 4\Td$), la realizabilidad física mediante filtrado derivativo causal ($\Tf = \Td/\Nfilt$) y la eliminación exacta del impulso derivativo (\emph{derivative kick}) con ponderación de consigna 2-DOF ($\bwp, \cwd$).
+    \item Las funciones de sensibilidad del lazo cerrado ($\Sfun(s) + \Tfun(s) \equiv 1$), el Teorema del Valor Final y el Principio del Modelo Interno para rechazo asintótico de perturbaciones escalón y rampa, las cotas geométricas de robustez ($\Gm, \Pm$ desde $\Ms$) y el criterio de Routh--Hurwitz para plantas integradoras.
+    \item La compensación no lineal anti-windup por \emph{back-calculation} ($\Tt$) frente a saturación severa del actuador (demostrando estabilidad y acotamiento del estado integral, así como su conexión con la técnica de acondicionamiento de Hanus et~al.) y la discretización bilineal de Tustin con preservación exacta de estabilidad y ecuación en diferencias causal.
+    \item La arquitectura vectorial maestra monocromática y ortogonal Manhattan (\texttt{standalone} en página apaisada) y la validación cruzada 1:1 en Python (\texttt{DOP853} + Tustin) y MATLAB núcleo R2026b (\texttt{ode45} + barrido frecuencial + Tustin) sobre cuatro plantas físicas arbitrarias (FOPDT con retardo, segundo orden subamortiguado, planta integradora tipo~1 y planta bajo saturación severa).
+\end{enumerate}
+Todos los códigos fuente y conjuntos de métricas JSON se encuentran físicamente embebidos dentro de este documento PDF mediante \texttt{embedfile}.
+\end{abstract}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\cleardoublepage
+
+% =============================================================================
+% MAINMATTER
+% =============================================================================
+\mainmatter
+
+\input{chapters/01_formulation_body.tex}
+\input{chapters/02_closed_loop_body.tex}
+\input{chapters/03_antiwindup_digital_body.tex}
+\input{chapters/04_validation_body.tex}
+
+% =============================================================================
+% APPENDICES (before \backmatter so Appendix A is properly numbered!)
+% =============================================================================
+\appendix
+\input{appendices/A_digital_twins.tex}
+
+% =============================================================================
+% BIBLIOGRAPHY (12 VERIFIED PRIMARY SOURCES — KB-01 TO KB-12)
+% =============================================================================
+\backmatter
+\begin{thebibliography}{99}
+
+\bibitem{astrom2006}
+K.~J. \AA{}str\"om y T.~H\"agglund,
+\emph{Advanced PID Control},
+Research Triangle Park, NC: ISA --- The Instrumentation, Systems, and Automation Society, 2006.
+ISBN~978-1-55617-942-6.
+
+\bibitem{visioli2006}
+A.~Visioli,
+\emph{Practical PID Control},
+serie \emph{Advances in Industrial Control}, Springer, 2006.
+ISBN~978-1-84628-585-1.
+
+\bibitem{ogata2010}
+K.~Ogata,
+\emph{Modern Control Engineering}, 5.\textsuperscript{a} ed.,
+Prentice Hall / Pearson, 2010.
+ISBN~978-0-13-615673-4.
+
+\bibitem{franklin2019}
+G.~F. Franklin, J.~D. Powell y A.~Emami-Naeini,
+\emph{Feedback Control of Dynamic Systems}, 8.\textsuperscript{a} ed.,
+Pearson, 2019.
+ISBN~978-0-13-458530-2.
+
+\bibitem{astrom1997}
+K.~J. \AA{}str\"om y B.~Wittenmark,
+\emph{Computer-Controlled Systems: Theory and Design}, 3.\textsuperscript{a} ed.,
+Prentice Hall, 1997 (reimp. Dover, 2011).
+ISBN~978-0-13-314899-2.
+
+\bibitem{ziegler1942}
+J.~G. Ziegler y N.~B. Nichols,
+``Optimum Settings for Automatic Controllers'',
+\emph{Transactions of the ASME}, vol.~64, pp.~759--768, 1942.
+doi:10.1115/1.2899060.
+
+\bibitem{francis1976}
+B.~A. Francis y W.~M. Wonham,
+``The internal model principle of control theory'',
+\emph{Automatica}, vol.~12, n.\textsuperscript{o}~5, pp.~457--465, 1976.
+doi:10.1016/0005-1098(76)90006-6.
+
+\bibitem{rivera1986}
+D.~E. Rivera, M.~Morari y S.~Skogestad,
+``Internal Model Control. 4. PID Controller Design'',
+\emph{Industrial \& Engineering Chemistry Process Design and Development}, vol.~25, n.\textsuperscript{o}~1, pp.~252--265, 1986.
+doi:10.1021/i200032a041.
+
+\bibitem{hanus1987}
+R.~Hanus, M.~Kinnaert y J.-L. Henrotte,
+``Conditioning technique, a general anti-windup and bumpless transfer method'',
+\emph{Automatica}, vol.~23, n.\textsuperscript{o}~6, pp.~729--739, 1987.
+doi:10.1016/0005-1098(87)90029-X.
+
+\bibitem{astrom1989}
+K.~J. \AA{}str\"om y L.~Rundqwist,
+``Integrator windup and how to avoid it'',
+en \emph{Proceedings of the 1989 American Control Conference (ACC)}, vol.~2, pp.~1693--1698, Pittsburgh, PA, 1989.
+doi:10.23919/ACC.1989.4790464.
+
+\bibitem{tyreus1992}
+B.~D. Tyreus y W.~L. Luyben,
+``Tuning PI Controllers for Integrator/Dead Time Processes'',
+\emph{Industrial \& Engineering Chemistry Research}, vol.~31, n.\textsuperscript{o}~11, pp.~2625--2628, 1992.
+doi:10.1021/ie00011a029.
+
+\bibitem{skogestad2003}
+S.~Skogestad,
+``Simple analytic rules for model reduction and PID controller tuning'',
+\emph{Journal of Process Control}, vol.~13, n.\textsuperscript{o}~4, pp.~291--309, 2003.
+doi:10.1016/S0959-1524(02)00062-8.
+
+\end{thebibliography}
+
+\end{document}

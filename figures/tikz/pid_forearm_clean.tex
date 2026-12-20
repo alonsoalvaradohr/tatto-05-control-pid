@@ -1,0 +1,275 @@
+\documentclass[border=0pt]{standalone}
+
+% =============================================================================
+% TATTO-05C (MAX-FONT) — FOREARM FINE-LINE STENCIL: 2-DOF PID + ANTI-WINDUP
+% Left Forearm Layer (Pure Black Ink, Transparent Canvas, Zero Prose)
+% Shared MediaBox: (-2.5,-1.5) to (51.0,30.0) -> 53.5 x 31.5 cm (1:1 Project 01)
+% Engine: LuaLaTeX (TeX Live 2025+)
+% =============================================================================
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% Decoupled text scaling: crisp fine-line borders, maximally bold inner math
+\newcommand{\blktxt}[1]{\scalebox{1.60}{\LARGE\bfseries\boldmath $#1$}}
+\newcommand{\fractxt}[1]{\scalebox{1.25}{\LARGE\bfseries\boldmath $#1$}}
+\newcommand{\fractxtsm}[1]{\scalebox{1.20}{\LARGE\bfseries\boldmath $#1$}}
+\newcommand{\sumtxt}{\scalebox{1.46}{\LARGE\bfseries\boldmath $\Sigma$}}
+\newcommand{\limtxt}[1]{\scalebox{1.28}{\large\bfseries\boldmath $#1$}}
+
+\tikzset{
+    % Pure black fine-line tattoo strokes (0 G / 0 g)
+    pid_wire/.style = {
+        draw=black,
+        line width=1.50pt,
+        line cap=round,
+        line join=round,
+        -{Latex[length=3.5mm, width=2.3mm]}
+    },
+    pid_wire_plain/.style = {
+        draw=black,
+        line width=1.50pt,
+        line cap=round,
+        line join=round
+    },
+    pid_wire_aw/.style = {
+        draw=black,
+        line width=1.50pt,
+        line cap=round,
+        line join=round,
+        dash pattern=on 6.0pt off 3.8pt,
+        -{Latex[length=3.5mm, width=2.3mm]}
+    },
+    pid_wire_aw_plain/.style = {
+        draw=black,
+        line width=1.50pt,
+        line cap=round,
+        line join=round,
+        dash pattern=on 6.0pt off 3.8pt
+    },
+    pid_block/.style = {
+        rectangle,
+        draw=black,
+        line width=1.75pt,
+        inner sep=0pt,
+        align=center,
+        text=black
+    },
+    pid_sum/.style = {
+        circle,
+        draw=black,
+        line width=1.75pt,
+        minimum size=1.44cm,
+        inner sep=0pt,
+        text=black
+    },
+    pid_sig/.style = {
+        text=black,
+        inner sep=1.2pt,
+        font=\LARGE\bfseries\boldmath,
+        scale=1.55
+    },
+    pid_sign/.style = {
+        text=black,
+        inner sep=0.4pt,
+        font=\Large\bfseries\boldmath,
+        scale=1.42
+    },
+    pid_lim/.style = {
+        text=black,
+        inner sep=0.8pt
+    }
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm, line cap=round, line join=round]
+
+    % =========================================================================
+    % VERTICAL LEVELS (Strictly inside X in [0.0, 49.0], Y in [-0.4, 12.2])
+    % =========================================================================
+    % Y_P  = 11.15 (Proportional channel)
+    % Y_I  =  8.65 (Integral + main forward spine)
+    % Y_D  =  5.95 (Derivative channel)
+    % Y_AW =  3.35 (Anti-windup back-calculation return)
+    % Y_FB =  1.15 (Measurement feedback corridor)
+
+    % =========================================================================
+    % 1. OPERATOR BLOCKS & SUMMING JUNCTIONS (NO FILLS, PURE BLACK STROKES)
+    % =========================================================================
+
+    % Setpoint weight blocks (2-DOF: b on P, direct unity on I, c on D)
+    \node[pid_block, minimum width=1.92cm, minimum height=1.38cm] (b_blk) at (4.50, 11.15) {\blktxt{b}};
+    \node[pid_block, minimum width=1.92cm, minimum height=1.38cm] (c_blk) at (4.50,  5.95) {\blktxt{c}};
+
+    % Error summing junctions (+,-)
+    \node[pid_sum] (sumP) at (7.75, 11.15) {\sumtxt};
+    \node[pid_sum] (sumI) at (7.75,  8.65) {\sumtxt};
+    \node[pid_sum] (sumD) at (7.75,  5.95) {\sumtxt};
+
+    % Integral gain K_i and anti-windup summing junction (+,+)
+    \node[pid_block, minimum width=2.22cm, minimum height=1.44cm] (Ki_blk) at (13.00, 8.65) {\blktxt{K_i}};
+    \node[pid_sum] (sumAW) at (16.45, 8.65) {\sumtxt};
+
+    % Parallel PID operator blocks (P, I, filtered D)
+    \node[pid_block, minimum width=2.36cm, minimum height=1.50cm] (P_blk) at (20.60, 11.15) {\blktxt{K_p}};
+    \node[pid_block, minimum width=2.36cm, minimum height=2.24cm] (I_blk) at (20.60,  8.65) {\fractxt{\dfrac{1}{s}}};
+    \node[pid_block, minimum width=4.16cm, minimum height=2.46cm] (D_blk) at (20.60,  5.95) {\fractxt{\dfrac{K_d s}{1+\tau_f s}}};
+
+    % Control output summing junction (+,+,+)
+    \node[pid_sum] (sumU) at (25.35, 8.65) {\sumtxt};
+
+    % Anti-windup back-calculation comparator (-,+) and tracking gain 1/T_t
+    \node[pid_block, minimum width=2.20cm, minimum height=2.26cm] (Tt_blk) at (25.00, 3.35) {\fractxtsm{\dfrac{1}{T_t}}};
+    \node[pid_sum] (sumSAT) at (28.45, 3.35) {\sumtxt};
+
+    % Actuator saturation block (pure black vector curve, zero fill)
+    \node[pid_block, minimum width=3.80cm, minimum height=2.60cm] (sat_blk) at (32.05, 8.65) {};
+    \draw[draw=black, line width=0.80pt] (30.50, 8.65) -- (33.60, 8.65);
+    \draw[draw=black, line width=0.80pt] (32.05, 7.60) -- (32.05, 9.70);
+    \draw[draw=black, line width=2.05pt, line cap=round, line join=round]
+        (30.58, 7.82) -- (31.42, 7.82) -- (32.68, 9.48) -- (33.52, 9.48);
+    \node[pid_lim, anchor=east] at (31.86, 9.52) {\limtxt{u_{\max}}};
+    \node[pid_lim, anchor=west] at (32.24, 7.78) {\limtxt{u_{\min}}};
+
+    % Load disturbance summing junction (+,+) and generic plant G(s)
+    \node[pid_sum] (sumD_load) at (39.65, 8.65) {\sumtxt};
+    \node[pid_block, minimum width=3.50cm, minimum height=1.88cm] (G_blk) at (43.85, 8.65) {\blktxt{G(s)}};
+
+    % Feedback sensor H(s) and measurement noise summing junction (+,+)
+    \node[pid_block, minimum width=3.50cm, minimum height=1.72cm] (H_blk) at (43.85, 1.15) {\blktxt{H(s)}};
+    \node[pid_sum] (sumN) at (39.65, 1.15) {\sumtxt};
+
+    % =========================================================================
+    % 2. ORTHOGONAL MANHATTAN SIGNAL ROUTING (WITH PURE-BLACK ARC BRIDGES)
+    % =========================================================================
+
+    % Reference r(t) fan-out (left -> b, direct I, c)
+    \draw[pid_wire] (0.00, 8.65) -- (sumI.west);
+    \draw[pid_wire] (2.40, 8.65) |- (b_blk.west);
+    \draw[pid_wire] (2.40, 8.65) |- (c_blk.west);
+
+    % Setpoint weights to error summers
+    \draw[pid_wire] (b_blk.east) -- (sumP.west);
+    \draw[pid_wire] (c_blk.east) -- (sumD.west);
+
+    % Error branches to parallel action blocks
+    \draw[pid_wire] (sumP.east)   -- (P_blk.west);
+    \draw[pid_wire] (sumI.east)   -- (Ki_blk.west);
+    \draw[pid_wire] (Ki_blk.east) -- (sumAW.west);
+    \draw[pid_wire] (sumAW.east)  -- (I_blk.west);
+    \draw[pid_wire] (sumD.east)   -- (D_blk.west);
+
+    % Parallel actions to control output summer
+    \draw[pid_wire] (P_blk.east) -| (sumU.north);
+    \draw[pid_wire] (I_blk.east) -- (sumU.west);
+    \draw[pid_wire] (D_blk.east) -| (sumU.south);
+
+    % Forward path: u -> saturation -> disturbance -> plant -> y(t)
+    \draw[pid_wire] (sumU.east)      -- (sat_blk.west);
+    \draw[pid_wire] (sat_blk.east)   -- (sumD_load.west);
+    \draw[pid_wire] (39.65, 11.05)   -- (sumD_load.north);
+    \draw[pid_wire] (sumD_load.east) -- (G_blk.west);
+    \draw[pid_wire] (G_blk.east)     -- (49.30, 8.65);
+
+    % Feedback path: y(t) -> H(s) -> noise summer -> y_m(t) bus -> error summers
+    \draw[pid_wire] (47.00, 8.65) |- (H_blk.east);
+    \draw[pid_wire] (H_blk.west)  -- (sumN.east);
+    \draw[pid_wire] (39.65, -0.55) -- (sumN.south);
+    \draw[pid_wire] (sumN.west)   -- (7.75, 1.15) -- (sumD.south);
+
+    % Vertical y_m distribution bus at x = 9.55 (pure-black jump-over bridges)
+    \draw[pid_wire_plain] (7.75, 2.35) -- (9.55, 2.35) -- (9.55, 5.67);
+    \draw[pid_wire_plain] (9.55, 5.67) arc[start angle=-90, end angle=90, radius=0.28];
+    \draw[pid_wire_plain] (9.55, 6.23) -- (9.55, 8.37);
+    \draw[pid_wire_plain] (9.55, 8.37) arc[start angle=-90, end angle=90, radius=0.28];
+    \draw[pid_wire]       (9.55, 8.93) -- (9.55, 9.95) -| (sumP.south);
+    \draw[pid_wire]       (9.55, 7.35) -| (sumI.south);
+
+    % Anti-windup back-calculation loop (dashed black, pure-black arc bridge over e_D)
+    \draw[pid_wire_aw]       (28.45, 8.65) -- (sumSAT.north);
+    \draw[pid_wire_aw]       (35.30, 8.65) |- (sumSAT.east);
+    \draw[pid_wire_aw]       (sumSAT.west) -- (Tt_blk.east);
+    \draw[pid_wire_aw_plain] (Tt_blk.west) -- (16.45, 3.35) -- (16.45, 5.67);
+    \draw[pid_wire_plain]    (16.45, 5.67) arc[start angle=-90, end angle=90, radius=0.28];
+    \draw[pid_wire_aw]       (16.45, 6.23) -- (sumAW.south);
+
+    % =========================================================================
+    % 3. JUNCTION TAP DOTS (3.1pt radius solid pure black)
+    % =========================================================================
+    \fill[black] ( 2.40, 8.65) circle (3.1pt);
+    \fill[black] ( 7.75, 2.35) circle (3.1pt);
+    \fill[black] ( 9.55, 7.35) circle (3.1pt);
+    \fill[black] (28.45, 8.65) circle (3.1pt);
+    \fill[black] (35.30, 8.65) circle (3.1pt);
+    \fill[black] (47.00, 8.65) circle (3.1pt);
+
+    % =========================================================================
+    % 4. SUMMING JUNCTION SIGNS (+ / -, 17 TOTAL)
+    % =========================================================================
+    % sumP (+ west, - south left of y_m turn)
+    \node[pid_sign] at ( 6.71, 11.71) {$+$};
+    \node[pid_sign] at ( 7.19, 10.11) {$-$};
+
+    % sumI (+ west, - south left of y_m turn)
+    \node[pid_sign] at ( 6.71,  9.21) {$+$};
+    \node[pid_sign] at ( 7.19,  7.61) {$-$};
+
+    % sumD (+ west, - south left of y_m tap stem)
+    \node[pid_sign] at ( 6.71,  6.51) {$+$};
+    \node[pid_sign] at ( 7.19,  4.91) {$-$};
+
+    % sumAW (+ west, + south)
+    \node[pid_sign] at (15.41,  9.21) {$+$};
+    \node[pid_sign] at (17.01,  7.61) {$+$};
+
+    % sumU (+ north, + west, + south)
+    \node[pid_sign] at (25.91,  9.69) {$+$};
+    \node[pid_sign] at (24.31,  9.21) {$+$};
+    \node[pid_sign] at (25.91,  7.61) {$+$};
+
+    % sumSAT (- north, + east)
+    \node[pid_sign] at (27.89,  4.39) {$-$};
+    \node[pid_sign] at (29.49,  3.91) {$+$};
+
+    % sumD_load (+ west, + north)
+    \node[pid_sign] at (38.61,  9.21) {$+$};
+    \node[pid_sign] at (40.21,  9.69) {$+$};
+
+    % sumN (+ east, + south left of n(t) label)
+    \node[pid_sign] at (40.69,  1.71) {$+$};
+    \node[pid_sign] at (39.09,  0.11) {$+$};
+
+    % =========================================================================
+    % 5. PURE SYMBOLIC SIGNAL LABELS (16 TOTAL, ZERO PROSE, ZERO SPANISH)
+    % =========================================================================
+    \node[pid_sig, anchor=south] at ( 1.18,  8.88) {$r(t)$};
+
+    \node[pid_sig, anchor=south] at (13.85, 11.38) {$e_P$};
+    \node[pid_sig, anchor=south] at (10.89,  8.88) {$e$};
+    \node[pid_sig, anchor=south] at (12.90,  6.18) {$e_D$};
+
+    \node[pid_sig, anchor=south] at (18.30,  8.88) {$\dot{x}_i$};
+
+    \node[pid_sig, anchor=south] at (23.45, 11.38) {$u_P$};
+    \node[pid_sig, anchor=south] at (22.78,  8.88) {$x_i$};
+    \node[pid_sig, anchor=south] at (24.00,  6.18) {$u_D$};
+
+    \node[pid_sig, anchor=south] at (27.25,  8.88) {$u$};
+    \node[pid_sig, anchor=north] at (32.05,  7.05) {$\operatorname{sat}(u)$};
+    \node[pid_sig, anchor=south] at (36.85,  8.90) {$u_{\mathrm{sat}}$};
+    \node[pid_sig, anchor=south] at (32.25,  3.58) {$e_{\mathrm{aw}}$};
+
+    \node[pid_sig, anchor=south] at (39.65, 11.22) {$d(t)$};
+    \node[pid_sig, anchor=south] at (48.10,  8.88) {$y(t)$};
+    \node[pid_sig, anchor=west]  at (40.02, -0.15) {$n(t)$};
+    \node[pid_sig, anchor=north] at (23.50,  0.86) {$y_m(t)$};
+
+    % Exact shared MediaBox with math and overlay layers (1:1 Project 01)
+    \pgfresetboundingbox
+    \path[use as bounding box] (-2.5,-1.5) rectangle (51,30);
+\end{tikzpicture}
+\end{document}

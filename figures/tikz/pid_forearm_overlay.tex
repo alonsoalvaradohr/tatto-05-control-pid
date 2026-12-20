@@ -1,0 +1,19 @@
+\documentclass[border=0pt]{standalone}
+
+% =============================================================================
+% TATTO-05C — VISUAL REGISTRATION PROOF (1:1 OVERLAY OF BOTH FOREARM LAYERS)
+% Both source PDFs share identical MediaBox: (-2.5,-1.5) to (51.0,30.0) cm
+% =============================================================================
+\usepackage{graphicx}
+\usepackage{tikz}
+
+\begin{document}
+\begin{tikzpicture}
+    \node[anchor=south west, inner sep=0, outer sep=0] at (0,0)
+        {\includegraphics{pid_forearm_clean.pdf}};
+    \node[anchor=south west, inner sep=0, outer sep=0] at (0,0)
+        {\includegraphics{pid_forearm_math_clean.pdf}};
+    \pgfresetboundingbox
+    \path[use as bounding box] (0,0) rectangle (53.5,31.5);
+\end{tikzpicture}
+\end{document}

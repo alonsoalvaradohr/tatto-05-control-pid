@@ -85,3 +85,20 @@ Construir un dossier técnico-científico autocontenido (`main.tex` -> `main.pdf
 2. Sigue estrictamente la secuencia `S0 -> S1 -> S2 -> S3 -> S4 -> S5 (auditoría adversarial multi-proveedor) -> S6 (ejecución frugal dentro de E:\OneDrive\08_Boveda_Historica_y_Archivos_Previos\Proyectos_Historicos_y_Disenos\Tatto\05_diagrama_control_pid) -> S7 (verificación, compilación real de main.pdf, inspección visual de la figura compilada y guía HITL)`.
 3. **NO auto-apruebes `S7`** ni ejecutes `bf approve`; al completar `S7` con `main.pdf` compilado, tests verdes y revisión visual sin colisiones, detente en el gate HITL entregando la evidencia verificada y los comandos exactos para que Alonso apruebe `S7` y cierre `S8` (commit + push a `https://github.com/alonsoalvaradohr/tatto-05-control-pid`).
 ```
+
+> **PRIORIDAD DE EJECUCIÓN:** `P2` | **BRÚJULA `run_id`:** `RUN-20261218-7192392e`
+
+---
+
+## 9. Directriz Reforzada de Iteración Prioritaria (Deep Research + Auditoría Total)
+1. **Dominio de Experto Absoluto y Deep Research Inicial (Fase `S3_EXTERNAL_RESEARCH`):**
+   - Antes de redactar o codificar, realizar investigación profunda en internet (`search_web`) y literatura primaria de nivel posgrado/industrial, documentando todas las fuentes verificadas en `KnowledgeBase/` (incluyendo `CATALOG_PRIMARY_SOURCES.md`).
+2. **Generalización Universal del Diagrama Maestro:**
+   - El diagrama/gráfico principal debe representar el **universo completo y agnóstico** del dominio (siguiendo la filosofía de `01_circuito_transformador_regulador_lineal/main.pdf`), con máxima densidad informativa, rigor geométrico/vectorial, separación de capas PGF (`background`/`main`/`foreground`) y cero colisiones.
+3. **Auditoría Obligatoria de Tolerancia Cero (CADA Elemento):**
+   - Además de la auditoría adversarial multi-proveedor `S5` de BRÚJULA, cada **teorema, lema, corolario, demostración, ecuación, signo, índice, unidad, término, figura compilada y línea de código** (LaTeX, TikZ, Python, MATLAB/Simulink) DEBE ser fiscalizado por un subagente **Auditor** independiente (`invoke_subagent`) antes de darse por válido.
+   - Inspección visual obligatoria de todas las figuras compiladas (render PDF -> PNG vía `pdftoppm` + revisión visual con `read_file`).
+   - Correspondencia 1:1 verificada entre toda tabla/métrica del PDF y la ejecución real de los scripts en `simulations/`.
+4. **Continuidad con Handoff BRÚJULA hasta Completar o Agotar Tokens:**
+   - Trabajar de forma continua generando el dossier completo (`main.pdf`), simulaciones, gráficos, demostraciones y pruebas. Si se aproxima agotamiento de cuota/tokens, generar `bf.cmd handoff-pack <TICKET>` y reportar estado verificable para reanudación sin pérdida de contexto.
+   - Entorno verificado en este equipo: `lualatex.exe`, `pdftoppm.exe` (TeX Live 2025), `matlab.exe` (R2026b), `C:\Python314\python.exe` (`numpy`, `scipy`, `matplotlib`; usar `scipy`/MATLAB o instalar paquetes si está permitido, verificando ejecución real).

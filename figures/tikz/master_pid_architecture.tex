@@ -1,0 +1,338 @@
+% =============================================================================
+% TATTO-05 — MASTER VECTOR ARCHITECTURE: UNIVERSAL 2-DOF PID + ANTI-WINDUP
+% Standard: Monochrome Publication / 100% Orthogonal Manhattan / 100% Symbolic
+% PGF Layers: chassis, background, main, foreground
+% Engine: LuaLaTeX (TeX Live 2025+)
+% =============================================================================
+\documentclass[border=10pt,tikz]{standalone}
+
+\input{../../preamble/packages.tex}
+\input{../../preamble/tikz_styles.tex}
+\input{../../preamble/macros.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm, line cap=round, line join=round]
+
+% =============================================================================
+% LAYER 1: CHASSIS (Outer Frame & Engineering Title Banner)
+% =============================================================================
+\begin{pgfonlayer}{chassis}
+    % Main outer frame (double border)
+    \draw[pid_chassis] (-0.70, -6.00) rectangle (29.70, 12.15);
+    \draw[InkDark, line width=0.45pt] (-0.56, -5.86) rectangle (29.56, 12.01);
+
+    % Header banner
+    \fill[FillHeader] (-0.56, 10.65) rectangle (29.56, 12.01);
+    \draw[InkBlack, line width=0.85pt] (-0.56, 10.65) -- (29.56, 10.65);
+    \draw[InkDark, line width=0.65pt] (21.80, 10.65) -- (21.80, 12.01);
+
+    \node[anchor=west, align=left, font={\normalsize\sffamily\bfseries\color{InkBlack}}]
+        at (-0.15, 11.52) {ARQUITECTURA UNIVERSAL DE CONTROL PID 2-DOF + ANTI-WINDUP};
+    \node[anchor=west, align=left, font={\scriptsize\sffamily\color{InkDark}}]
+        at (-0.15, 11.00) {Formulación agnóstica continua y discreta (Tustin) $\cdot$ Filtro derivativo causal $\cdot$ Saturación de actuador $\cdot$ Lazo cerrado genérico};
+
+    \node[anchor=west, align=left, font={\scriptsize\sffamily\color{InkBlack}}]
+        at (22.10, 11.62) {\textbf{TATTO-05} $\mid$ ESTÁNDAR ISA / IEEE};
+    \node[anchor=west, align=left, font={\scriptsize\sffamily\color{InkDark}}]
+        at (22.10, 11.24) {Capas PGF: \texttt{chassis, background, main, foreground}};
+    \node[anchor=west, align=left, font={\scriptsize\sffamily\color{InkMid}}]
+        at (22.10, 10.88) {Modelo 100\,\% simbólico $\mid$ Ruteo ortogonal Manhattan};
+\end{pgfonlayer}
+
+% =============================================================================
+% LAYER 2: BACKGROUND (Functional Domains & Bottom Analytical Panels)
+% =============================================================================
+\begin{pgfonlayer}{background}
+    % Domain 1: 2-DOF PID Controller + Anti-Windup
+    \draw[pid_domain] (0.95, 1.25) rectangle (13.45, 9.75);
+    \node[pid_domain_tag] at (7.20, 9.75) {CONTROLADOR PID 2-DOF + ANTI-WINDUP};
+
+    % Domain 2: Actuator Saturation & Generic Plant
+    \draw[pid_domain_alt] (13.85, 3.60) rectangle (26.20, 9.75);
+    \node[pid_domain_tag] at (20.02, 9.75) {ACTUADOR Y PLANTA GENÉRICA};
+
+    % Domain 3: Measurement Sensor & Noise
+    \draw[pid_domain_alt] (15.20, -1.05) rectangle (26.20, 1.85);
+    \node[pid_domain_tag] at (20.70, 1.85) {MEDICIÓN Y RUIDO};
+
+    % Bottom Analytical Panel A: Canonical Equations
+    \draw[pid_panel] (-0.35, -5.70) rectangle (10.50, -1.45);
+    \fill[FillHeader] (-0.35, -1.90) rectangle (10.50, -1.45);
+    \draw[InkDark, line width=0.55pt] (-0.35, -1.90) -- (10.50, -1.90);
+    \node[anchor=west, font={\scriptsize\sffamily\bfseries\color{InkBlack}}]
+        at (-0.15, -1.675) {A. ECUACIONES CANÓNICAS (CONTINUA, ISA, 2-DOF Y ANTI-WINDUP)};
+
+    % Bottom Analytical Panel B: Closed-Loop Sensitivities & Discretization
+    \draw[pid_panel] (10.85, -5.70) rectangle (20.20, -1.45);
+    \fill[FillHeader] (10.85, -1.90) rectangle (20.20, -1.45);
+    \draw[InkDark, line width=0.55pt] (10.85, -1.90) -- (20.20, -1.90);
+    \node[anchor=west, font={\scriptsize\sffamily\bfseries\color{InkBlack}}]
+        at (11.05, -1.675) {B. LAZO CERRADO, SENSIBILIDAD Y TUSTIN};
+
+    % Bottom Analytical Panel C: Qualitative P / PI / PD / PID Profiles
+    \draw[pid_panel] (20.55, -5.70) rectangle (29.35, -1.45);
+    \fill[FillHeader] (20.55, -1.90) rectangle (29.35, -1.45);
+    \draw[InkDark, line width=0.55pt] (20.55, -1.90) -- (29.35, -1.90);
+    \node[anchor=west, font={\scriptsize\sffamily\bfseries\color{InkBlack}}]
+        at (20.75, -1.675) {C. PERFILES CUALITATIVOS ($P / PI / PD / PID$)};
+\end{pgfonlayer}
+
+% =============================================================================
+% LAYER 3: MAIN (Orthogonal Signal Flow, Operator Blocks & Junctions)
+% =============================================================================
+
+% --- 1. Reference Fan-Out & Setpoint Weighting (b, 1, c) ---
+\node[pid_block_small] (b_blk) at (2.65, 8.35) {$\bwp$\\[-2pt]{\tiny $[0,1]$}};
+\node[pid_block_small] (i_wgt) at (2.65, 6.10) {$1$\\[-2pt]{\tiny fijo}};
+\node[pid_block_small] (c_blk) at (2.65, 3.85) {$\cwd$\\[-2pt]{\tiny $[0,1]$}};
+
+% --- 2. Branch Error Summing Junctions ---
+\node[pid_sum] (sumP) at (4.30, 8.35) {$\Sigma$};
+\node[pid_sum] (sumI) at (4.30, 6.10) {$\Sigma$};
+\node[pid_sum] (sumD) at (4.30, 3.85) {$\Sigma$};
+
+% --- 3. Integral Gain & Anti-Windup Summing Junction (1:1 with dx_i/dt = Ki*e + (1/Tt)*e_aw) ---
+\node[pid_block_small, fill=FillBlock, minimum width=0.90cm, minimum height=0.84cm] (Ki_blk) at (6.50, 6.10)
+    {$\Ki$};
+\node[pid_sum] (sumAW) at (7.75, 6.10) {$\Sigma$};
+
+% --- 4. Three Parallel PID Action Blocks ---
+\node[pid_block, minimum width=2.25cm, minimum height=1.22cm] (P_blk) at (9.65, 8.35)
+    {$\Kp$\\[1pt]{\tiny Proporcional}};
+\node[pid_block, minimum width=2.05cm, minimum height=1.28cm] (I_blk) at (9.65, 6.10)
+    {$\dfrac{1}{s}$\\[1pt]{\tiny Integrador puro}};
+\node[pid_block, minimum width=2.40cm, minimum height=1.32cm] (D_blk) at (9.65, 3.85)
+    {$\dfrac{\Kd s}{1 + \Tf s}$\\[1pt]{\tiny Derivativa ($\Tf = \Td/\Nfilt$)}};
+
+% --- 5. Back-Calculation Anti-Windup Gain & Comparator ---
+\node[pid_block_aw, minimum width=1.85cm, minimum height=1.08cm] (Tt_blk) at (9.65, 2.15)
+    {$\dfrac{1}{\Tt}$\\[1.5pt]{\tiny (\emph{tracking})}};
+\node[pid_sum] (sumSAT) at (12.60, 2.15) {$\Sigma$};
+
+% --- 6. Control Output Summing Junction ---
+\node[pid_sum] (sumU) at (11.90, 6.10) {$\Sigma$};
+
+% --- 7. Actuator Saturation Block (Vector Characteristic Inside) ---
+\node[pid_block, minimum width=2.10cm, minimum height=1.40cm] (sat_blk) at (15.10, 6.10) {};
+\draw[InkMuted, line width=0.45pt] (14.32, 6.10) -- (15.88, 6.10);
+\draw[InkMuted, line width=0.45pt] (15.10, 5.55) -- (15.10, 6.65);
+\draw[InkBlack, line width=1.15pt] (14.38, 5.72) -- (14.78, 5.72) -- (15.42, 6.48) -- (15.82, 6.48);
+\node[font={\tiny\color{InkBlack}}, anchor=east] at (15.05, 6.50) {$\umax$};
+\node[font={\tiny\color{InkBlack}}, anchor=west] at (15.15, 5.70) {$\umin$};
+
+% --- 8. Load Disturbance Summer & Generic Plant ---
+\node[pid_sum] (sumD_load) at (18.65, 6.10) {$\Sigma$};
+\node[pid_block_tall, minimum width=2.85cm, minimum height=1.48cm] (G_blk) at (22.15, 6.10)
+    {$\Gfun(s)$\\[2pt]{\scriptsize Planta genérica}};
+
+% --- 9. Sensor Block & Measurement Noise Summer ---
+\node[pid_block, minimum width=2.55cm, minimum height=1.15cm] (H_blk) at (22.15, 0.45)
+    {$\Hfun(s)$\\[1pt]{\scriptsize Sensor / transductor}};
+\node[pid_sum] (sumN) at (18.00, 0.45) {$\Sigma$};
+
+% --- Tap Dots (Unambiguous Physical Branch Nodes) ---
+\node[pid_tap] (tap_r)    at (1.35, 6.10) {};
+\node[pid_tap] (tap_ym1)  at (4.30, 2.95) {};
+\node[pid_tap] (tap_ym2)  at (5.15, 5.30) {};
+\node[pid_tap] (tap_u)    at (12.60, 6.10) {};
+\node[pid_tap] (tap_usat) at (17.05, 6.10) {};
+\node[pid_tap] (tap_y)    at (25.45, 6.10) {};
+
+% --- Reference Routing (Left to b, 1, c) ---
+\draw[pid_wire] (-0.20, 6.10) -- (i_wgt.west);
+\draw[pid_wire] (tap_r) |- (b_blk.west);
+\draw[pid_wire] (tap_r) |- (c_blk.west);
+
+% --- Setpoint Weights to Summing Junctions ---
+\draw[pid_wire] (b_blk.east) -- (sumP.west);
+\draw[pid_wire] (i_wgt.east) -- (sumI.west);
+\draw[pid_wire] (c_blk.east) -- (sumD.west);
+
+% --- Error Branches to Action Blocks ---
+\draw[pid_wire] (sumP.east) -- (P_blk.west);
+\draw[pid_wire] (sumI.east) -- (Ki_blk.west);
+\draw[pid_wire] (Ki_blk.east) -- (sumAW.west);
+\draw[pid_wire] (sumAW.east) -- (I_blk.west);
+\draw[pid_wire] (sumD.east) -- (D_blk.west);
+
+% --- Parallel Action Branches to Output Summer ---
+\draw[pid_wire] (P_blk.east) -| (sumU.north);
+\draw[pid_wire] (I_blk.east) -- (sumU.west);
+\draw[pid_wire] (D_blk.east) -| (sumU.south);
+
+% --- Forward Path: Control -> Saturation -> Disturbance -> Plant -> Output ---
+\draw[pid_wire] (sumU.east) -- (sat_blk.west);
+\draw[pid_wire] (sat_blk.east) -- (sumD_load.west);
+\draw[pid_wire] (18.65, 8.35) -- (sumD_load.north);
+\draw[pid_wire] (sumD_load.east) -- (G_blk.west);
+\draw[pid_wire] (G_blk.east) -- (28.95, 6.10);
+
+% --- Feedback Path: Output -> Sensor -> Noise -> Measured y_m -> Error Summers ---
+\draw[pid_wire] (tap_y) |- (H_blk.east);
+\draw[pid_wire] (H_blk.west) -- (sumN.east);
+\draw[pid_wire] (18.00, -0.62) -- (sumN.south);
+\draw[pid_wire] (sumN.west) -- (4.30, 0.45) -- (sumD.south);
+
+% Vertical y_m distribution bus (jumps cleanly over e_D and e wires)
+\draw[pid_wire_plain] (tap_ym1) -- (5.15, 2.95) -- (5.15, 7.60);
+\draw[pid_wire] (5.15, 7.60) -| (sumP.south);
+\draw[pid_wire] (tap_ym2) -| (sumI.south);
+\pidvbridge{5.15}{3.85}{0.14}
+\pidvbridge{5.15}{6.10}{0.14}
+
+% --- Anti-Windup Back-Calculation Loop (Dashed) ---
+\draw[pid_wire_aw] (tap_u) -- (sumSAT.north);
+\draw[pid_wire_aw] (tap_usat) |- (sumSAT.east);
+\draw[pid_wire_aw] (sumSAT.west) -- (Tt_blk.east);
+\draw[pid_wire_aw] (Tt_blk.west) -| (sumAW.south);
+\pidvbridgedash{7.75}{3.85}{0.14}
+
+% =============================================================================
+% LAYER 4: FOREGROUND (Signs, Signal Labels, Equations & Qualitative Curves)
+% =============================================================================
+\begin{pgfonlayer}{foreground}
+    % --- Summing Signs ---
+    \node[pid_sign] at (3.74, 8.60) {$+$};
+    \node[pid_sign] at (4.06, 7.80) {$-$};
+
+    \node[pid_sign] at (3.74, 6.35) {$+$};
+    \node[pid_sign] at (4.06, 5.55) {$-$};
+
+    \node[pid_sign] at (3.74, 4.10) {$+$};
+    \node[pid_sign] at (4.06, 3.30) {$-$};
+
+    \node[pid_sign] at (7.21, 6.35) {$+$};
+    \node[pid_sign] at (7.50, 5.55) {$+$};
+
+    \node[pid_sign] at (11.64, 6.66) {$+$};
+    \node[pid_sign] at (11.35, 6.35) {$+$};
+    \node[pid_sign] at (11.64, 5.54) {$+$};
+
+    \node[pid_sign] at (12.34, 2.70) {$-$};
+    \node[pid_sign] at (13.15, 2.39) {$+$};
+
+    \node[pid_sign] at (18.08, 6.35) {$+$};
+    \node[pid_sign] at (18.38, 6.66) {$+$};
+
+    \node[pid_sign] at (18.56, 0.70) {$+$};
+    \node[pid_sign] at (17.74, -0.09) {$+$};
+
+    % --- Signal Labels ---
+    \node[pid_sig, anchor=south] at (0.30, 6.24) {$r(t)$};
+    \node[pid_sub, anchor=north] at (0.28, 5.95) {Consigna};
+
+    \node[pid_sig_halo, anchor=south] at (6.50, 8.50) {$\eP(t)$};
+    \node[pid_sig_halo, anchor=south] at (5.60, 6.26) {$e(t)$};
+    \node[pid_sig_halo, anchor=south] at (6.35, 4.00) {$\eD(t)$};
+
+    \node[pid_sig_halo, anchor=south] at (11.30, 8.50) {$\uP(t)$};
+    \node[pid_sig_halo, anchor=south] at (11.12, 6.26) {$x_i(t)$};
+    \node[pid_sig_halo, anchor=south] at (11.30, 4.00) {$\uD(t)$};
+
+    \node[pid_sig_halo, anchor=south] at (12.92, 6.28) {$u(t)$};
+    \node[pid_sub, anchor=north] at (15.10, 5.26) {$\Satop(u)$: actuador};
+
+    \node[pid_sig, anchor=south] at (17.12, 6.30) {$\usat(t)$};
+    \node[pid_sig, anchor=south] at (18.65, 8.46) {$d(t)$};
+    \node[pid_sub, anchor=west]  at (18.88, 7.65) {Perturbación de carga};
+
+    \node[pid_sig, anchor=south] at (27.75, 6.24) {$y(t)$};
+    \node[pid_sub, anchor=north] at (27.75, 5.95) {Salida controlada};
+
+    \node[pid_sig, anchor=west]  at (18.22, -0.46) {$n(t)$};
+    \node[pid_sub, anchor=west]  at (18.96, -0.46) {(ruido de medición)};
+
+    \node[pid_sig, anchor=south] at (10.10, 0.58) {$\ym(t)$};
+    \node[pid_sub, anchor=north] at (10.10, 0.34) {Variable medida realimentada};
+    \node[pid_sub, anchor=north] at (4.76, 2.86) {$\ym$};
+
+    \node[pid_sig_halo, anchor=south] at (14.95, 2.28) {$\eaw = \usat - u$};
+    \node[pid_sub, anchor=south] at (8.28, 2.32) {$v_{\mathrm{aw}}$};
+    \node[pid_sub, anchor=south] at (8.36, 6.24) {$\dot{x}_i$};
+
+    % --- Panel A Content: Canonical Equations ---
+    \node[pid_eq, anchor=north west] at (-0.12, -2.02) {%
+        \textbf{Paralela (tiempo continuo, $E_{Df}(s) = \frac{1}{1+\Tf s}E_D(s)$):}\\[1.5pt]
+        $u(t) = \Kp\,\eP(t) + \Ki\int_0^t e(\tau)\,d\tau + \Kd\,\dot{e}_{Df}(t)$\\[3.5pt]
+        \textbf{Estándar ISA (filtrada en Laplace):}\\[1.5pt]
+        $\Cfun(s) = \Kc\!\left(1 + \dfrac{1}{\Ti s} + \dfrac{\Td s}{1 + \Tf s}\right),\quad \Tf = \dfrac{\Td}{\Nfilt}$\\[3.5pt]
+        \textbf{Equivalencia ideal:}\; $\Kp = \Kc,\;\; \Ki = \Kc/\Ti,\;\; \Kd = \Kc\Td$\\[3pt]
+        \textbf{Pesos 2-DOF:}\; $\eP = \bwp r - \ym,\;\; e = r - \ym,\;\; \eD = \cwd r - \ym$\\[3pt]
+        \textbf{Anti-Windup:}\; $\dot{x}_i = \Ki e + \dfrac{1}{\Tt}(\usat - u)$
+    };
+
+    % --- Panel B Content: Closed-Loop, Sensitivities & Tustin ---
+    \node[pid_eq, anchor=north west] at (11.08, -2.02) {%
+        \textbf{Salida en lazo cerrado ($\Hfun(s)=1$, 1-DOF):}\\[1.5pt]
+        $Y(s) = \Tfun(s)R(s) + \Sfun(s)\Gfun(s)D(s) - \Tfun(s)\Ns(s)$\\[3.5pt]
+        \textbf{Funciones de sensibilidad ($\Lfun = \Cfb\Gfun\Hfun$):}\\[1.5pt]
+        $\Sfun(s) = \dfrac{1}{1+\Lfun(s)},\quad \Tfun(s) = \dfrac{\Lfun(s)}{1+\Lfun(s)},\quad \Sfun(s)+\Tfun(s) \equiv 1$\\[3.5pt]
+        \textbf{Robustez ($\Ms > 1$):}\; $\Ms = \sup_\omega |\Sfun(j\omega)|,\quad \Pm \ge 2\arcsin\!\bigl(\tfrac{1}{2\Ms}\bigr)$\\[3pt]
+        \textbf{Sin \emph{derivative kick}:}\; $\cwd = 0 \implies \uD(0^+) = 0$\\[3pt]
+        \textbf{Tustin (discreta):}\; $s = \dfrac{2}{\Ts}\dfrac{1-z^{-1}}{1+z^{-1}}$
+    };
+
+    % --- Panel C Content: Qualitative Step Response Profiles (P / PI / PD / PID) ---
+    % Axes
+    \draw[InkBlack, line width=0.75pt, -{Latex[length=1.8mm,width=1.2mm]}]
+        (21.25, -5.15) -- (26.65, -5.15) node[anchor=west, font={\scriptsize}] {$t$};
+    \draw[InkBlack, line width=0.75pt, -{Latex[length=1.8mm,width=1.2mm]}]
+        (21.25, -5.15) -- (21.25, -2.25) node[anchor=east, font={\scriptsize}] {$y(t)$};
+    \node[font={\tiny\color{InkBlack}}, anchor=east] at (21.20, -5.15) {$0$};
+
+    % Reference line r_0
+    \draw[InkMuted, line width=0.65pt, densely dotted] (21.25, -3.30) -- (26.45, -3.30);
+    \node[font={\tiny\color{InkDark}}, anchor=east] at (21.20, -3.30) {$r_0$};
+
+    % P curve (offset > 0)
+    \draw[InkMuted, line width=0.90pt]
+        plot[smooth, tension=0.65] coordinates {
+            (21.25,-5.15) (21.78,-4.45) (22.45,-3.90) (23.20,-3.78)
+            (24.00,-3.88) (24.90,-3.83) (26.35,-3.84)
+        };
+
+    % PI curve (zero ess, higher overshoot, slower settling)
+    \draw[InkDark, line width=0.95pt, dashed, dash pattern=on 3.5pt off 2pt]
+        plot[smooth, tension=0.60] coordinates {
+            (21.25,-5.15) (21.75,-4.35) (22.30,-2.76) (22.95,-2.52)
+            (23.70,-3.44) (24.45,-3.62) (25.25,-3.26) (26.35,-3.30)
+        };
+
+    % PD curve (better damped & faster than P, same steady-state offset -3.84 as P for type-0 plant)
+    \draw[InkDark, line width=1.05pt, dotted]
+        plot[smooth, tension=0.65] coordinates {
+            (21.25,-5.15) (21.72,-4.25) (22.35,-3.89) (23.15,-3.84)
+            (24.30,-3.84) (26.35,-3.84)
+        };
+
+    % PID curve (fast, minimal overshoot, zero ess)
+    \draw[InkBlack, line width=1.30pt]
+        plot[smooth, tension=0.62] coordinates {
+            (21.25,-5.15) (21.70,-4.25) (22.20,-3.08) (22.65,-3.02)
+            (23.30,-3.34) (24.10,-3.29) (25.00,-3.30) (26.35,-3.30)
+        };
+
+    % Offset annotation arrow for P (clean right side)
+    \draw[InkMuted, line width=0.5pt, {Latex[length=1.2mm]}-{Latex[length=1.2mm]}]
+        (26.15, -3.30) -- (26.15, -3.84);
+    \node[font={\tiny\color{InkDark}}, anchor=west] at (26.20, -3.57) {$e_{ss}$};
+
+    % Legend (right column inside Panel C)
+    \draw[InkMuted, line width=0.90pt] (26.95, -2.65) -- (27.60, -2.65);
+    \node[font={\tiny\color{InkBlack}}, anchor=west] at (27.68, -2.65) {\textbf{P} ($e_{ss}\!>\!0$)};
+
+    \draw[InkDark, line width=0.95pt, dashed, dash pattern=on 3.5pt off 2pt] (26.95, -3.18) -- (27.60, -3.18);
+    \node[font={\tiny\color{InkBlack}}, anchor=west] at (27.68, -3.18) {\textbf{PI} ($\uparrow M_p$)};
+
+    \draw[InkDark, line width=1.05pt, dotted] (26.95, -3.71) -- (27.60, -3.71);
+    \node[font={\tiny\color{InkBlack}}, anchor=west] at (27.68, -3.71) {\textbf{PD} ($\downarrow M_p$)};
+
+    \draw[InkBlack, line width=1.30pt] (26.95, -4.24) -- (27.60, -4.24);
+    \node[font={\tiny\color{InkBlack}}, anchor=west] at (27.68, -4.24) {\textbf{PID} ($e_{ss}\!=\!0$)};
+
+    \node[font={\tiny\color{InkMid}}, anchor=north west, align=left] at (26.92, -4.60)
+        {Escalón $r(t)=r_0\mathbf{1}(t)$\\sin saturación};
+\end{pgfonlayer}
+
+\end{tikzpicture}
+\end{document}

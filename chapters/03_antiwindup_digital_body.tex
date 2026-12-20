@@ -1,0 +1,163 @@
+% =============================================================================
+% TATTO-05 — CAPÍTULO 3: NO-LINEALIDADES, ANTI-WINDUP Y DISCRETIZACIÓN DIGITAL
+% Incluye Diagrama Maestro Vectorial Standalone en Página Landscape
+% =============================================================================
+
+\chapter{No-Linealidades, Anti-Windup y Discretización Digital}
+\label{ch:antiwindup_digital}
+
+Todo actuador físico impone cotas finitas $[\umin, \umax]$ a la variable manipulada. Cuando se ignora esta no linealidad, la acción integral provoca el fenómeno de \emph{integrator windup}. En este capítulo se formaliza el esquema anti-windup por \emph{back-calculation}, se demuestra la preservación exacta de estabilidad de la discretización bilineal de Tustin junto con su ecuación en diferencias causal, y se presenta la arquitectura maestra vectorial completa en formato apaisado.
+
+\section{Saturación de Actuador y Anti-Windup por \emph{Back-Calculation}}
+\label{sec:antiwindup}
+
+Sea el operador estático de saturación simétrica o asimétrica definido para $\umin < 0 < \umax$ como:
+\begin{equation}
+    \usat(t) = \Satop\bigl(u(t)\bigr) \triangleq
+    \begin{cases}
+        \umax, & u(t) > \umax,\\
+        u(t),  & \umin \le u(t) \le \umax,\\
+        \umin, & u(t) < \umin.
+    \end{cases}
+    \label{eq:sat_def}
+\end{equation}
+Definiendo el error de seguimiento del actuador $\eaw(t) \triangleq \usat(t) - u(t)$, el controlador PID 2-DOF con compensación \emph{back-calculation} \cite{astrom1989,astrom2006} se formula mediante el estado integral $x_i(t)$ y el estado del filtro derivativo $x_d(t)$:
+\begin{align}
+    \dot{x}_i(t) &= \Ki\,e(t) + \frac{1}{\Tt}\,\bigl(\usat(t) - u(t)\bigr),
+    \label{eq:aw_xi_ode}\\
+    \dot{x}_d(t) &= \frac{\eD(t) - x_d(t)}{\Tf},
+    \qquad \uD(t) = \frac{\Kd}{\Tf}\,\bigl(\eD(t) - x_d(t)\bigr),
+    \label{eq:aw_xd_ode}\\
+    u(t) &= \Kp\,\eP(t) + x_i(t) + \uD(t),
+    \label{eq:aw_u_eq}
+\end{align}
+donde $\Tt > 0$ es la constante de tiempo de seguimiento (\emph{tracking time constant}).
+
+\begin{theorem}[Dinámica sin bloqueo del integrador bajo \emph{back-calculation}]
+\label{thm:backcalc}
+Considérese la dinámica anti-windup \eqref{eq:sat_def}--\eqref{eq:aw_u_eq} con $\Ki > 0$ y $\Tt > 0$. Entonces:
+\begin{enumerate}
+    \item \textbf{Invariancia en régimen lineal:} Cuando $\umin \le u(t) \le \umax$, se cumple $\eaw(t) = 0$ y la ley \eqref{eq:aw_xi_ode}--\eqref{eq:aw_u_eq} recupera exactamente el controlador lineal 2-DOF \eqref{eq:pid_2dof_laplace}.
+    \item \textbf{Dinámica estable de seguimiento durante saturación activa:} Supóngase que el actuador permanece saturado en $\usat(t) = \bar{u} \in \{\umin, \umax\}$ durante un intervalo $[t_0, t_1]$. Entonces $x_i(t)$ obedece una ecuación diferencial lineal de primer orden asintóticamente estable con polo real en $-1/\Tt$:
+    \begin{equation}
+        \dot{x}_i(t) + \frac{1}{\Tt}\,x_i(t)
+        = \Ki\,e(t) + \frac{1}{\Tt}\,\bigl(\bar{u} - \uP(t) - \uD(t)\bigr),
+        \label{eq:aw_first_order}
+    \end{equation}
+    cuya solución explícita es
+    \begin{equation}
+        x_i(t) = e^{-(t-t_0)/\Tt}\,x_i(t_0)
+               + \int_{t_0}^{t} e^{-(t-\tau)/\Tt}
+                 \left[\Ki\,e(\tau) + \frac{\bar{u} - \uP(\tau) - \uD(\tau)}{\Tt}\right] d\tau.
+        \label{eq:aw_sol}
+    \end{equation}
+    En consecuencia, si $e(t)$, $\uP(t)$ y $\uD(t)$ permanecen acotados sobre $[t_0, \infty)$ con $|e(t)| \le E_{\max}$ y $|\bar{u} - \uP(t) - \uD(t)| \le U_{\max}$, el estado integral permanece uniformemente acotado (sin \emph{windup} ni deriva secular):
+    \begin{equation}
+        \bigl|x_i(t)\bigr| \le e^{-(t-t_0)/\Tt}|x_i(t_0)| + \bigl(\Ki\Tt E_{\max} + U_{\max}\bigr)\bigl(1 - e^{-(t-t_0)/\Tt}\bigr),
+        \label{eq:aw_bound}
+    \end{equation}
+    y ante equilibrio cuasiestacionario ($e = e_0$, $\uP = u_{P0}$, $\uD = 0$) converge exponencialmente a $x_i^{\star} = \bar{u} - u_{P0} + \Ki\Tt e_0$.
+    \item \textbf{Relación con la técnica de acondicionamiento \cite{hanus1987}:} En el caso particular de un regulador PI ($\Kd = 0, \bwp = 1$), la elección $\Tt = \Ti = \Kp/\Ki$ cancela exactamente el término proporcional dependiente de $e(t)$ en \eqref{eq:aw_first_order}:
+    \begin{equation}
+        \dot{x}_i(t) + \frac{1}{\Ti}\,x_i(t) = \frac{\bar{u}}{\Ti}
+        \implies x_i(t) \longrightarrow \bar{u} \text{ con constante } \Ti,
+        \label{eq:hanus_special}
+    \end{equation}
+    coincidiendo con la dinámica de referencia realizable de Hanus, Kinnaert y Henrotte \cite{hanus1987} cuando se realimenta la señal de error acondicionada $e^r = e + \frac{1}{\Kp}(\usat - u)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) En el interior del intervalo lineal $[\umin, \umax]$, $\Satop(u) = u$, de modo que $\eaw = \usat - u = 0$ y \eqref{eq:aw_xi_ode} se reduce a $\dot{x}_i = \Ki e(t)$, idéntico a \eqref{eq:pid_2dof_laplace}.
+
+(2) Cuando $\usat(t) = \bar{u}$ constante, sustituyendo \eqref{eq:aw_u_eq} en \eqref{eq:aw_xi_ode}:
+\[
+    \dot{x}_i(t) = \Ki e(t) + \frac{1}{\Tt}\bigl(\bar{u} - \uP(t) - x_i(t) - \uD(t)\bigr).
+\]
+Transponiendo $-x_i(t)/\Tt$ al miembro izquierdo se obtiene inmediatamente \eqref{eq:aw_first_order}. Multiplicando por el factor integrante $e^{t/\Tt}$ resulta $\frac{d}{dt}\bigl(e^{t/\Tt}x_i(t)\bigr) = e^{t/\Tt}\bigl[\Ki e(t) + \Tt^{-1}(\bar{u} - \uP(t) - \uD(t))\bigr]$; integrando entre $t_0$ y $t$ y despejando $x_i(t)$ se obtiene \eqref{eq:aw_sol}.
+
+Tomando valor absoluto y aplicando las cotas uniformes $E_{\max}$ y $U_{\max}$:
+\[
+    |x_i(t)| \le e^{-(t-t_0)/\Tt}|x_i(t_0)|
+    + \left(\Ki E_{\max} + \frac{U_{\max}}{\Tt}\right)\int_{t_0}^{t} e^{-(t-\tau)/\Tt}\,d\tau.
+\]
+Como $\int_{t_0}^{t} e^{-(t-\tau)/\Tt}\,d\tau = \Tt\bigl(1 - e^{-(t-t_0)/\Tt}\bigr)$, se demuestra \eqref{eq:aw_bound}. En cambio, sin anti-windup ($\Tt \to \infty$), $|x_i(t)|$ puede crecer como $\Ki E_{\max}(t - t_0)$ sin límite superior, generando el retardo de desaturación y sobreimpulso severo típico del \emph{windup}. Para valores constantes $e_0, u_{P0}$ y $\uD = 0$, la integral converge a $\Tt\bigl(\Ki e_0 + (\bar{u} - u_{P0})/\Tt\bigr) = \bar{u} - u_{P0} + \Ki\Tt e_0$.
+
+(3) Fijando $\Kd = 0$ ($\uD = 0$), $\Kp > 0$, $\bwp = 1$ ($\uP = \Kp e$) y $\Tt = \Ti = \Kp/\Ki$ en \eqref{eq:aw_first_order}, el coeficiente de $e(t)$ es $\Ki - \Kp/\Ti = \Ki - \Ki = 0$, resultando \eqref{eq:hanus_special}. De manera equivalente, escribiendo $\usat = \Kp e^r + x_i$ con $e^r = e + (\usat - u)/\Kp$ se comprueba que $\dot{x}_i = \Ki e^r = \Ki e + \frac{\Ki}{\Kp}(\usat - u) = \Ki e + \frac{1}{\Ti}(\usat - u)$.
+\end{proof}
+
+\begin{remark}[Regla de selección de $\Tt$]
+Una $\Tt$ excesivamente pequeña provoca que el ruido de medición en la rama derivativa reinicie de forma espuria el integrador; una $\Tt$ excesivamente grande retrasa la recuperación post-saturación. Åström y Hägglund \cite{astrom2006} recomiendan $\Tt = \sqrt{\Ti\Td}$ para PID y $\Tt \approx \Ti$ para PI.
+\end{remark}
+
+\section{Discretización Bilineal de Tustin y Ecuación en Diferencias Causal}
+\label{sec:tustin}
+
+Para la implementación digital en microcontroladores, PLC o DCS con periodo de muestreo $\Ts > 0$, la sustitución bilineal de Tustin (regla trapezoidal) aproxima el operador diferencial continuo mediante \cite{astrom1997}:
+\begin{equation}
+    s = \frac{2}{\Ts}\,\frac{1 - z^{-1}}{1 + z^{-1}} = \frac{2}{\Ts}\,\frac{z - 1}{z + 1},
+    \qquad \Longleftrightarrow \qquad
+    z = \frac{1 + \frac{\Ts}{2}s}{1 - \frac{\Ts}{2}s}.
+    \label{eq:tustin_map}
+\end{equation}
+
+\begin{lemma}[Preservación de estabilidad y realización discreta por Tustin]
+\label{lem:tustin}
+Para todo periodo de muestreo $\Ts > 0$:
+\begin{enumerate}
+    \item \textbf{Mapeo conformacional exacto de estabilidad:} La transformación \eqref{eq:tustin_map} aplica biyectivamente el semiplano izquierdo abierto $\mathbb{C}_- = \{s \in \mathbb{C} : \Reop(s) < 0\}$ en el disco unitario abierto $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$, y el eje imaginario $j\mathbb{R}$ en la circunferencia unitaria $\partial\mathbb{D} \setminus \{-1\}$. Por tanto, todo controlador continuo estable se transforma en un filtro discreto estrictamente estable.
+    \item \textbf{Ecuación en diferencias realizable de la rama derivativa filtrada:} Aplicando \eqref{eq:tustin_map} a $\Cfun_D(s) = \frac{\Kd s}{1 + \Tf s}$ ($\Tf = \Td/\Nfilt > 0$) se obtiene:
+    \begin{equation}
+        u_D[k] = a_d\,u_D[k-1] + b_d\,\bigl(\eD[k] - \eD[k-1]\bigr),
+        \qquad
+        a_d = \frac{2\Tf - \Ts}{2\Tf + \Ts},
+        \qquad
+        b_d = \frac{2\Kd}{2\Tf + \Ts},
+        \label{eq:tustin_D}
+    \end{equation}
+    cuyo polo discreto $z_p = a_d$ satisface $|z_p| < 1$ para todo $\Ts > 0, \Tf > 0$, y está libre de oscilaciones alternantes (\emph{ringing} en signo) si y solo si $\Ts \le 2\Tf$.
+    \item \textbf{Integrador trapezoidal con anti-windup causal:} La discretización bilineal de \eqref{eq:aw_xi_ode}, resolviendo el retardo de una muestra en $\eaw$ para evitar lazos algebraicos implícitos, viene dada por:
+    \begin{equation}
+        x_i[k] = x_i[k-1] + \frac{\Ts}{2}\!\left[\Ki\bigl(e[k] + e[k-1]\bigr) + \frac{1}{\Tt}\bigl(\eaw[k-1] + \eaw[k-2]\bigr)\right],
+        \label{eq:tustin_I}
+    \end{equation}
+    con $u[k] = \Kp\eP[k] + x_i[k] + u_D[k]$, $\usat[k] = \Satop(u[k])$ y $\eaw[k] = \usat[k] - u[k]$ (inicialización $x_i[0]=0$, $e[-1]=\eD[-1]=u_D[-1]=\eaw[-1]=\eaw[-2]=0$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Sea $s = \sigma + j\omega$ con $\sigma, \omega \in \mathbb{R}$. Evaluando el cuadrado del módulo de $z$ en \eqref{eq:tustin_map}:
+\[
+    |z|^2 = \frac{\bigl(1 + \frac{\Ts}{2}\sigma\bigr)^2 + \bigl(\frac{\Ts}{2}\omega\bigr)^2}{\bigl(1 - \frac{\Ts}{2}\sigma\bigr)^2 + \bigl(\frac{\Ts}{2}\omega\bigr)^2}.
+\]
+Restando $1$ al módulo al cuadrado (para $s \neq 2/\Ts$):
+\[
+    |z|^2 - 1 = \frac{2\Ts\sigma}{\bigl(1 - \frac{\Ts}{2}\sigma\bigr)^2 + \bigl(\frac{\Ts}{2}\omega\bigr)^2}.
+\]
+Dado que $\Ts > 0$ y el denominador es estrictamente positivo, se deduce la equivalencia exacta $|z| < 1 \iff \sigma = \Reop(s) < 0$, y $|z| = 1 \iff \sigma = 0$. En particular, el eje imaginario $s = j\omega$ se mapea según $\omega_d \Ts = 2\arctan(\omega\Ts/2)$, comprimiendo de manera monótona $(-\infty, +\infty)$ sobre $(-\pi, \pi)$ (\emph{frequency warping}).
+
+(2) Sustituyendo \eqref{eq:tustin_map} en $\frac{U_D(z)}{E_D(z)} = \frac{\Kd s}{1 + \Tf s}$:
+\[
+    \frac{U_D(z)}{E_D(z)}
+    = \frac{\Kd\,\frac{2}{\Ts}\frac{1-z^{-1}}{1+z^{-1}}}{1 + \Tf\,\frac{2}{\Ts}\frac{1-z^{-1}}{1+z^{-1}}}
+    = \frac{2\Kd(1 - z^{-1})}{(\Ts + 2\Tf) + (\Ts - 2\Tf)z^{-1}}
+    = \frac{\frac{2\Kd}{2\Tf + \Ts}(1 - z^{-1})}{1 - \frac{2\Tf - \Ts}{2\Tf + \Ts}z^{-1}}.
+\]
+Tomando la transformada $\mathcal{Z}$ inversa se obtiene directamente \eqref{eq:tustin_D}. El polo es $z_p = \frac{2\Tf - \Ts}{2\Tf + \Ts}$. Como $\Ts, \Tf > 0$, se cumple $-(2\Tf + \Ts) < 2\Tf - \Ts < 2\Tf + \Ts$, luego $|z_p| < 1$ incondicionalmente. Además, $z_p \ge 0$ (sin inversión de signo alternante entre muestras sucesivas) si y solo si $2\Tf - \Ts \ge 0 \iff \Ts \le 2\Tf$.
+
+(3) Sustituyendo $s^{-1} = \frac{\Ts}{2}\frac{1 + z^{-1}}{1 - z^{-1}}$ en $s X_i(s) = V_i(s)$ se obtiene $(1 - z^{-1})X_i(z) = \frac{\Ts}{2}(1 + z^{-1})V_i(z)$, es decir, la recurrencia trapezoidal $x_i[k] = x_i[k-1] + \frac{\Ts}{2}(v_i[k] + v_i[k-1])$. Sustituyendo $v_i[k] = \Ki e[k] + \frac{1}{\Tt}\eaw[k-1]$ (donde el retardo de una muestra en $\eaw$ rompe la dependencia circular entre $x_i[k]$, $u[k]$ y $\Satop(u[k])$ y converge con orden $\mathcal{O}(\Ts)$ a la solución continua bajo $\Ts \ll \Tt$) resulta exactamente \eqref{eq:tustin_I}.
+\end{proof}
+
+\section{Diagrama Maestro Universal (Arquitectura Agnóstica)}
+\label{sec:master_diagram}
+
+La Figura~\ref{fig:master_pid} presenta en página apaisada la síntesis vectorial monocromática y completamente simbólica de la arquitectura PID 2-DOF + anti-windup desarrollada en los Capítulos~\ref{ch:formulation}--\ref{ch:antiwindup_digital}. El diagrama separa explícitamente cuatro capas PGF (\texttt{chassis}, \texttt{background}, \texttt{main}, \texttt{foreground}) con ruteo estrictamente ortogonal Manhattan, integrando los bloques de ponderación $(\bwp, 1, \cwd)$, las tres ramas paralelas ($P$, $I$, $D$ filtrada), el lazo de seguimiento \emph{back-calculation} ($1/\Tt$), la saturación $\Satop(u)$, la planta genérica $\Gfun(s)$, la perturbación $d(t)$, el sensor $\Hfun(s)$ con ruido $n(t)$, el resumen de ecuaciones canónicas y los perfiles cualitativos comparativos $P / PI / PD / PID$.
+
+\begin{landscape}
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{figures/tikz/master_pid_architecture.pdf}
+    \caption{Arquitectura universal agnóstica de control PID 2-DOF con filtro derivativo causal, anti-windup \emph{back-calculation}, saturación de actuador, planta genérica $\Gfun(s)$ y sensor $\Hfun(s)$ con perturbación de carga $d(t)$ y ruido de medición $n(t)$. Diagrama 100\,\% simbólico, monocromático y ortogonal Manhattan compilado independientemente en modo \texttt{standalone} bajo LuaLaTeX.}
+    \label{fig:master_pid}
+\end{figure}
+\end{landscape}

@@ -1,0 +1,203 @@
+% =============================================================================
+% TATTO-05 — CAPÍTULO 1: FORMULACIÓN CONTINUA, ESTÁNDAR ISA, PARALELA Y 2-DOF
+% Agnosticismo Paramétrico: 100% Simbólico
+% =============================================================================
+
+\chapter{Formulación Continua, Estándar ISA, Paralela y 2-DOF}
+\label{ch:formulation}
+
+El controlador Proporcional-Integral-Derivativo (PID) constituye el algoritmo de realimentación dominante en la automatización industrial continua y discreta \cite{astrom2006,visioli2006}. En este capítulo se formalizan sus tres representaciones lineales clásicas, se demuestra su equivalencia algebraica exacta con sus condiciones de realizabilidad física, y se deduce la estructura universal de dos grados de libertad (2-DOF) con filtrado derivativo causal.
+
+\section{Estructuras Canónicas en Tiempo Continuo y Laplace}
+\label{sec:pid_structures}
+
+Sea $r(t)$ la señal de consigna (\emph{set-point}), $y(t)$ la variable controlada y $\ym(t)$ la variable medida por el transductor. En la arquitectura clásica de un grado de libertad (1-DOF), el error de regulación se define como $e(t) = r(t) - \ym(t)$. Con condiciones iniciales nulas, las tres parametrizaciones industriales del PID ideal (sin filtro derivativo) son:
+
+\begin{enumerate}
+    \item \textbf{Forma paralela (desacoplada):}
+    \begin{equation}
+        u(t) = \Kp\,e(t) + \Ki\int_0^t e(\tau)\,d\tau + \Kd\,\frac{de(t)}{dt},
+        \qquad
+        \Cfun_{\mathrm{par}}(s) = \Kp + \frac{\Ki}{s} + \Kd s.
+        \label{eq:pid_parallel}
+    \end{equation}
+    \item \textbf{Forma estándar ISA (no interactiva):}
+    \begin{equation}
+        u(t) = \Kc\!\left(e(t) + \frac{1}{\Ti}\int_0^t e(\tau)\,d\tau + \Td\,\frac{de(t)}{dt}\right),
+        \qquad
+        \Cfun_{\mathrm{ISA}}(s) = \Kc\!\left(1 + \frac{1}{\Ti s} + \Td s\right),
+        \label{eq:pid_isa}
+    \end{equation}
+    donde $\Kc$ es la ganancia proporcional del controlador, $\Ti > 0$ el tiempo integral (\emph{reset time}) y $\Td \ge 0$ el tiempo derivativo (\emph{rate time}).
+    \item \textbf{Forma en serie (interactiva):}
+    \begin{equation}
+        \Cfun_{\mathrm{ser}}(s) = \Kcser\!\left(1 + \frac{1}{\Tiser s}\right)\!\left(1 + \Tdser s\right),
+        \label{eq:pid_series}
+    \end{equation}
+    con $\Kcser \neq 0$, $\Tiser > 0$ y $\Tdser \ge 0$, heredada de las implementaciones neumáticas y analógicas en cascada.
+\end{enumerate}
+
+\begin{lemma}[Equivalencia algebraica exacta y realizabilidad]
+\label{lem:pid_equiv}
+Sean $\Kc, \Kcser \in \mathbb{R}\setminus\{0\}$, $\Ti, \Tiser \in (0,\infty)$ y $\Td, \Tdser \in [0,\infty)$. Entonces:
+\begin{enumerate}
+    \item \textbf{Biyección Paralela $\leftrightarrow$ Estándar ISA:} $\Cfun_{\mathrm{par}}(s) \equiv \Cfun_{\mathrm{ISA}}(s)$ si y solo si
+    \begin{equation}
+        \Kp = \Kc, \qquad \Ki = \frac{\Kc}{\Ti}, \qquad \Kd = \Kc\Td,
+        \label{eq:map_isa_par}
+    \end{equation}
+    con inversa $\Kc = \Kp$, $\Ti = \Kp/\Ki$ (para $\Ki \neq 0$) y $\Td = \Kd/\Kp$.
+    \item \textbf{Conversión Serie $\to$ Estándar ISA:} Toda forma interactiva \eqref{eq:pid_series} admite una representación estándar equivalente $\Cfun_{\mathrm{ISA}}(s) \equiv \Cfun_{\mathrm{ser}}(s)$ dada por
+    \begin{equation}
+        \Kc = \Kcser\!\left(1 + \frac{\Tdser}{\Tiser}\right),
+        \qquad
+        \Ti = \Tiser + \Tdser,
+        \qquad
+        \Td = \frac{\Tiser\Tdser}{\Tiser + \Tdser}.
+        \label{eq:map_ser_isa}
+    \end{equation}
+    \item \textbf{Conversión Estándar ISA $\to$ Serie:} Dada $\Cfun_{\mathrm{ISA}}(s)$, existe una terna real $(\Kcser, \Tiser, \Tdser)$ con $\Tiser > 0$ y $\Tdser \ge 0$ tal que $\Cfun_{\mathrm{ser}}(s) \equiv \Cfun_{\mathrm{ISA}}(s)$ si y solo si se satisface la condición del discriminante
+    \begin{equation}
+        \Ti \ge 4\Td.
+        \label{eq:disc_condition}
+    \end{equation}
+    En tal caso (para $\Td > 0$; si $\Td = 0$, la única solución no degenerada es $\Tiser = \Ti$, $\Tdser = 0$, $\Kcser = \Kc$), las dos soluciones simétricas son:
+    \begin{equation}
+        \Tiser = \frac{\Ti \pm \sqrt{\Ti^2 - 4\Ti\Td}}{2},
+        \qquad
+        \Tdser = \frac{\Ti \mp \sqrt{\Ti^2 - 4\Ti\Td}}{2},
+        \qquad
+        \Kcser = \Kc\,\frac{\Tiser}{\Ti}.
+        \label{eq:map_isa_ser}
+    \end{equation}
+    \item \textbf{Condición de realizabilidad física (propiedad):} Ninguna de las formas ideales \eqref{eq:pid_parallel}--\eqref{eq:pid_series} es propia cuando $\Kd \neq 0$, pues su grado relativo es $\rho = \deg(\mathrm{den}) - \deg(\mathrm{num}) = 1 - 2 = -1 < 0$. La incorporación de un filtro paso-bajas de primer orden con constante $\Tf = \Td/\Nfilt > 0$ ($\Nfilt > 0$) en la acción derivativa produce una función racional \emph{bipropia} ($\rho = 0$), causal y realizable.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Al expandir \eqref{eq:pid_isa} se obtiene $\Cfun_{\mathrm{ISA}}(s) = \Kc + \frac{\Kc}{\Ti s} + \Kc\Td s$. Por independencia lineal de $\{1, s^{-1}, s\}$, la identidad con \eqref{eq:pid_parallel} equivale exactamente a \eqref{eq:map_isa_par}. Dado que $\Kc \neq 0$ y $\Ti > 0$, la transformación es biyectiva sobre el subconjunto $\Kp \neq 0$, $\Ki/\Kp > 0$, $\Kd/\Kp \ge 0$.
+
+(2) Desarrollando el producto \eqref{eq:pid_series}:
+\[
+    \Cfun_{\mathrm{ser}}(s)
+    = \Kcser\!\left(1 + \frac{\Tdser}{\Tiser} + \frac{1}{\Tiser s} + \Tdser s\right)
+    = \Kcser\!\left(1 + \frac{\Tdser}{\Tiser}\right)\!\left[
+        1 + \frac{1}{(\Tiser + \Tdser)s} + \frac{\Tiser\Tdser}{\Tiser + \Tdser}\,s
+      \right].
+\]
+Comparando término a término con \eqref{eq:pid_isa} resultan directamente las relaciones \eqref{eq:map_ser_isa}.
+
+(3) Igualando los numeradores cuadráticos de \eqref{eq:pid_isa} y \eqref{eq:pid_series} se obtiene el sistema $\Tiser + \Tdser = \Ti$, $\Tiser\Tdser = \Ti\Td$ y $\Kcser = \Kc\,\Tiser/(\Tiser+\Tdser) = \Kc\,\Tiser/\Ti$. Por las fórmulas de Vieta, $\Tiser$ y $\Tdser$ son las raíces del polinomio cuadrático
+\[
+    p(\xi) = \xi^2 - \Ti\xi + \Ti\Td = 0,
+\]
+cuyo discriminante es $\Delta = \Ti^2 - 4\Ti\Td = \Ti(\Ti - 4\Td)$. Como $\Ti > 0$, las raíces son reales si y solo si $\Ti \ge 4\Td$. Cuando $\Delta \ge 0$, dado que $\Ti > 0$ y $\Ti\Td \ge 0$, la suma y el producto de las raíces son no negativos, asegurando $\Tiser > 0$ y $\Tdser \ge 0$ (si $\Td = 0$, la rama no degenerada es $\Tiser = \Ti, \Tdser = 0, \Kcser = \Kc$). En contraste, si $\Ti < 4\Td$, $\Cfun_{\mathrm{ISA}}(s)$ posee un par de ceros complejos conjugados irrealizables mediante dos factores reales de primer orden en serie.
+
+(4) Para $\Kd \neq 0$, escribiendo $\Cfun_{\mathrm{par}}(s) = \frac{\Kd s^2 + \Kp s + \Ki}{s}$, se tiene $\deg(\mathrm{num}) = 2 > 1 = \deg(\mathrm{den})$, de modo que $\lim_{|s|\to\infty}|\Cfun_{\mathrm{par}}(s)| = \infty$ (impropia). Al sustituir $\Kd s$ por $\frac{\Kd s}{1 + \Tf s}$ con $\Tf = \Td/\Nfilt > 0$, se obtiene:
+\begin{equation}
+    \Cfun_{\mathrm{ISA},f}(s)
+    = \Kc\!\left(1 + \frac{1}{\Ti s} + \frac{\Td s}{1 + \Tf s}\right)
+    = \Kc\,\frac{\Ti(\Tf + \Td)s^2 + (\Ti + \Tf)s + 1}{\Ti s(1 + \Tf s)}.
+    \label{eq:pid_isa_filtered}
+\end{equation}
+Aquí $\deg(\mathrm{num}) = \deg(\mathrm{den}) = 2$ (grado relativo $\rho = 0$, bipropia), con límite finito $\lim_{|s|\to\infty}\Cfun_{\mathrm{ISA},f}(s) = \Kc(1 + \Nfilt)$ y realización en espacio de estados causal (propia, con transmisión directa $D = \Kc(1 + \Nfilt)$).
+\end{proof}
+
+\begin{remark}
+Las formas paralela y estándar ISA poseen idéntico espacio de funciones de transferencia, pero la forma estándar ISA resulta preferible en sintonía industrial porque $\Kc$ escala simultáneamente las tres acciones (preservando la relación de fase relativa entre $P$, $I$ y $D$). La restricción $\Ti \ge 4\Td$ explica por qué las reglas analíticas para plantas subamortiguadas o de segundo orden con ceros complejos no siempre pueden implementarse en un regulador interactivo puro sin reparametrización.
+\end{remark}
+
+\section{Arquitectura Industrial 2-DOF y Filtrado Derivativo}
+\label{sec:pid_2dof}
+
+La implementación industrial completa incorpora dos grados de libertad (2-DOF) mediante los pesos de consigna $\bwp \in [0, 1]$ y $\cwd \in [0, 1]$ \cite{astrom2006,visioli2006}:
+\begin{equation}
+    \eP(t) = \bwp\,r(t) - \ym(t),
+    \qquad
+    e(t) = r(t) - \ym(t),
+    \qquad
+    \eD(t) = \cwd\,r(t) - \ym(t).
+    \label{eq:2dof_errors}
+\end{equation}
+Nótese que el error integral $e(t) = r(t) - \ym(t)$ mantiene peso unitario en la consigna para garantizar seguimiento asintótico sin error en estado estacionario. En el dominio de Laplace (condiciones iniciales nulas, con $\Tf = \Td/\Nfilt$), la ley de control 2-DOF filtrada se expresa como:
+\begin{equation}
+    U(s) = \underbrace{\Kp\,\bigl(\bwp R(s) - Y_m(s)\bigr)}_{U_P(s)}
+         + \underbrace{\frac{\Ki}{s}\,\bigl(R(s) - Y_m(s)\bigr)}_{U_I(s)}
+         + \underbrace{\frac{\Kd s}{1 + \Tf s}\,\bigl(\cwd R(s) - Y_m(s)\bigr)}_{U_D(s)},
+    \label{eq:pid_2dof_laplace}
+\end{equation}
+la cual admite la descomposición canónica prealimentación--realimentación $U(s) = \Cff(s)R(s) - \Cfb(s)Y_m(s)$, donde:
+\begin{align}
+    \Cff(s) &= \Kc\!\left(\bwp + \frac{1}{\Ti s} + \frac{\cwd\,\Td s}{1 + \Tf s}\right),
+    \label{eq:Cff_def}\\
+    \Cfb(s) &= \Kc\!\left(1 + \frac{1}{\Ti s} + \frac{\Td s}{1 + \Tf s}\right).
+    \label{eq:Cfb_def}
+\end{align}
+El hecho fundamental de \eqref{eq:Cff_def}--\eqref{eq:Cfb_def} es que los pesos $(\bwp, \cwd)$ modifican exclusivamente los ceros de la transmisión consigna--salida sin alterar la ganancia de lazo $\Lfun(s) = \Cfb(s)\Gfun(s)\Hfun(s)$, preservando así la estabilidad, los márgenes de fase/ganancia y el rechazo de perturbaciones de carga.
+
+\begin{theorem}[Atenuación de ruido de alta frecuencia y eliminación del \emph{derivative kick}]
+\label{thm:filter_kick}
+Considérese la rama derivativa filtrada $\Cfun_D(s) = \dfrac{\Kd s}{1 + \Tf s}$ con $\Kd = \Kc\Td > 0$, $\Tf = \Td/\Nfilt > 0$ ($\Nfilt > 0$), operando sobre $\eD(t) = \cwd\,r(t) - \ym(t)$ en una planta estrictamente propia $\Gfun(s)$ con condiciones iniciales nulas ($\ym(0^-) = 0$). Entonces:
+\begin{enumerate}
+    \item \textbf{Acotamiento de ganancia de alta frecuencia:} Mientras la derivada ideal crece linealmente sin cota ($|\Kd j\omega| \to \infty$), la acción filtrada satisface
+    \begin{equation}
+        \left|\Cfun_D(j\omega)\right|
+        = \frac{\Kd\omega}{\sqrt{1 + (\Tf\omega)^2}}
+        < \frac{\Kd}{\Tf} = \Kc\Nfilt,
+        \qquad
+        \lim_{\omega \to \infty} \left|\Cfun_D(j\omega)\right| = \Kc\Nfilt < \infty,
+        \label{eq:hf_gain_limit}
+    \end{equation}
+    proporcionando una cota uniforme de amplificación frente al ruido de medición $n(t)$ de alta frecuencia.
+    \item \textbf{Respuesta instantánea ante escalón de consigna y \emph{derivative kick}:} Ante un cambio escalón $r(t) = r_0\,\mathbf{1}(t)$ ($r_0 \neq 0$) con $y_m(0^+) = 0$ (por propiedad estricta de la planta y ausencia de salto instantáneo en $n$), la contribución derivativa inicial es finita y viene dada exactamente por
+    \begin{equation}
+        \uD(0^+) = \cwd\,\frac{\Kd}{\Tf}\,r_0 = \cwd\,\Kc\Nfilt\,r_0,
+        \label{eq:ud_init}
+    \end{equation}
+    mientras que en el límite ideal ($\Tf \to 0^+$, $\cwd \neq 0$) diverge impulsivamente como $\Kd\cwd r_0\,\delta(t)$. En consecuencia,
+    \begin{equation}
+        \uD(0^+) = 0 \quad \Longleftrightarrow \quad \cwd = 0.
+        \label{eq:no_kick_iff}
+    \end{equation}
+    \item \textbf{Comando inicial total 2-DOF:} Sumando las tres ramas en $t = 0^+$, dado que $\uI(0^+) = 0$ para error acotado, el esfuerzo inicial del controlador es
+    \begin{equation}
+        u(0^+) = \Kc\,(\bwp + \cwd\Nfilt)\,r_0.
+        \label{eq:u_total_init}
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Evaluando $\Cfun_D(s)$ en el eje imaginario $s = j\omega$ ($\omega \ge 0$):
+\[
+    \left|\Cfun_D(j\omega)\right|
+    = \left|\frac{j\Kd\omega}{1 + j\Tf\omega}\right|
+    = \frac{\Kd\omega}{\sqrt{1 + \Tf^2\omega^2}}.
+\]
+Como $1 + \Tf^2\omega^2 > \Tf^2\omega^2$ para todo $\omega \ge 0$, se cumple estrictamente $|\Cfun_D(j\omega)| < \Kd/\Tf = (\Kc\Td)/(\Td/\Nfilt) = \Kc\Nfilt$. Dividiendo numerador y denominador por $\omega > 0$ se obtiene $\lim_{\omega\to\infty}\frac{\Kd}{\sqrt{\omega^{-2}+\Tf^2}} = \frac{\Kd}{\Tf} = \Kc\Nfilt$. Además, la ganancia es monótonamente creciente en $\omega$, por lo que $\sup_{\omega\ge 0}|\Cfun_D(j\omega)| = \Kc\Nfilt$.
+
+(2) Para $R(s) = r_0/s$ y una planta estrictamente propia $\Gfun(s)$ (cuyo valor inicial satisface $\lim_{s\to\infty} s Y_m(s) = \ym(0^+) = 0$), aplicamos el Teorema del Valor Inicial a $U_D(s) = \frac{\Kd s}{1 + \Tf s}(\cwd R(s) - Y_m(s))$:
+\[
+    \uD(0^+) = \lim_{s\to\infty} s\,U_D(s)
+    = \lim_{s\to\infty} \frac{\Kd s}{1 + \Tf s}\bigl(\cwd r_0 - s Y_m(s)\bigr)
+    = \frac{\Kd}{\Tf}\,(\cwd r_0 - 0)
+    = \cwd\,\Kc\Nfilt\,r_0.
+\]
+(En términos de espacio de estados, definiendo $x_d$ tal que $\dot{x}_d = (\eD - x_d)/\Tf$ con $x_d(0^-) = 0$, se cumple $\uD(t) = (\Kd/\Tf)(\eD(t) - x_d(t))$, cuyo valor en $t=0^+$ es idéntico pues $x_d(0^+) = 0$.) Si $\Tf \to 0^+$, la inversa de Laplace de $\Kd \cwd r_0$ es la distribución impulso de Dirac $\Kd \cwd r_0\,\delta(t)$, lo que satura de inmediato cualquier actuador real. Dado que $\Kc \neq 0$, $\Nfilt > 0$ y $r_0 \neq 0$, \eqref{eq:ud_init} implica directamente la equivalencia $\uD(0^+) = 0 \iff \cwd = 0$.
+
+(3) Análogamente, en $t = 0^+$, $\uP(0^+) = \Kp(\bwp r_0 - 0) = \Kc\bwp r_0$ y $\uI(0^+) = \lim_{s\to\infty} s\frac{\Ki}{s}\bigl(\frac{r_0}{s} - Y_m(s)\bigr) = \Ki\lim_{s\to\infty}\bigl(\frac{r_0}{s} - Y_m(s)\bigr) = 0$. Por superposición, $u(0^+) = \uP(0^+) + \uI(0^+) + \uD(0^+) = \Kc(\bwp + \cwd\Nfilt)r_0$.
+\end{proof}
+
+\begin{corollary}[Reducción fraccional del salto inicial y efecto del peso proporcional $\bwp$]
+\label{cor:kick_ratio}
+Para ganancias de realimentación $(\Kc, \Ti, \Td, \Nfilt)$ fijas, al pasar de un PID 1-DOF ($\bwp = 1, \cwd = 1$) a un PID 2-DOF ($\bwp \in (0, 1], \cwd = 0$), la razón exacta de reducción del impulso inicial de control es
+\begin{equation}
+    \frac{u_{\text{2-DOF}}(0^+)}{u_{\text{1-DOF}}(0^+)} = \frac{\bwp}{1 + \Nfilt}.
+    \label{eq:kick_ratio}
+\end{equation}
+En particular, con $\Nfilt = 10$ y $\bwp = 1$ ($\cwd = 0$), el pico inicial se reduce en $\frac{10}{11} \approx \SI{90.91}{\percent}$ sin modificar la función de transferencia en lazo abierto $\Lfun(s)$ ni el rechazo de perturbaciones de carga. Al seleccionar además $\bwp < 1$, se introduce un amortiguamiento adicional del sobreimpulso de consigna (\emph{proportional kick}) con una reducción adicional proporcional a $1 - \bwp$.
+\end{corollary}
+
+\begin{remark}
+El parámetro de filtro $\Nfilt$ se elige típicamente en el rango $\Nfilt \in [5, 20]$ \cite{astrom2006,visioli2006}. Un valor demasiado pequeño ($\Nfilt < 3$) degrada el adelanto de fase que aporta la acción derivativa cerca de la frecuencia de cruce $\wgc$; un valor excesivo ($\Nfilt > 30$) amplifica innecesariamente el ruido de alta frecuencia y exige periodos de muestreo $\Ts$ mucho menores en la realización digital.
+\end{remark}
